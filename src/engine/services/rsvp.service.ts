@@ -8,6 +8,8 @@ import {
   getEventBySlug,
   updateGuestRsvpRecord,
 } from './event.service';
+import { signGuestQrToken } from './qr.service';
+import { dispatchSignedWebhook } from './webhook.service';
 
 export type RsvpServiceResult =
   | { ok: true; data: RsvpSubmissionResult }
@@ -53,12 +55,42 @@ export async function processRsvpSubmission(rawInput: RsvpSubmissionInput): Prom
       ? []
       : input.attendingMembers.slice(0, guest.maxPasses);
 
+  const shouldGenerateQr =
+    input.status === 'confirmed' && (event.blockData.rsvp?.generateQrPass ?? true);
+  const qrCodeToken = shouldGenerateQr
+    ? signGuestQrToken(event.id, guest.token)
+    : undefined;
+
   await updateGuestRsvpRecord(guest.id, {
     rsvpStatus: input.status,
     confirmedPasses,
     attendingMembers,
     dietaryNotes: input.dietaryNotes?.trim() || undefined,
+    qrCodeToken,
   });
+
+  if (event.webhooks.enabled && event.webhooks.rsvpConfirmedUrl) {
+    void dispatchSignedWebhook({
+      url: event.webhooks.rsvpConfirmedUrl,
+      secretHeaderName: event.webhooks.secretHeaderName,
+      payload: {
+        event: 'rsvp.updated',
+        timestamp: new Date().toISOString(),
+        data: {
+          eventId: event.id,
+          slug: event.slug,
+          eventTitle: event.title,
+          guestName: guest.name,
+          guestToken: guest.token,
+          status: input.status,
+          confirmedPasses,
+          attendingMembers,
+          dietaryNotes: input.dietaryNotes?.trim() || undefined,
+          qrCodeToken,
+        },
+      },
+    });
+  }
 
   return {
     ok: true,
@@ -66,6 +98,7 @@ export async function processRsvpSubmission(rawInput: RsvpSubmissionInput): Prom
       ok: true,
       status: input.status,
       confirmedPasses,
+      qrCodeToken,
     },
   };
 }

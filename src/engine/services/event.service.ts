@@ -18,6 +18,7 @@ import {
   type GuestRsvpStatus,
 } from '@/engine/schemas/guest.schema';
 import { computeIsEventDay } from './event-day.service';
+import { verifyGuestQrToken } from './qr.service';
 
 export interface EventRecord extends EventDraft {
   id: string;
@@ -29,6 +30,7 @@ export interface GuestRecord extends GuestPublicView {
   id: string;
   eventId: string;
   phone?: string;
+  checkedInAt?: string;
   respondedAt?: string;
 }
 
@@ -46,6 +48,8 @@ export interface EventMetrics {
   pendingGuests: number;
   assignedPasses: number;
   confirmedPasses: number;
+  checkedInGuests: number;
+  checkedInPasses: number;
   familiesCount: number;
 }
 
@@ -670,6 +674,7 @@ export async function listGuestsByEvent(eventId: string): Promise<GuestRecord[]>
       dietaryNotes: doc.dietaryNotes,
       tableName: doc.tableName,
       qrCodeToken: doc.qrCodeToken,
+      checkedInAt: doc.checkedInAt ? doc.checkedInAt.toISOString() : undefined,
       respondedAt: doc.respondedAt ? doc.respondedAt.toISOString() : undefined,
     }));
   }
@@ -696,6 +701,7 @@ export async function findGuestByToken(eventId: string, token: string): Promise<
       dietaryNotes: doc.dietaryNotes,
       tableName: doc.tableName,
       qrCodeToken: doc.qrCodeToken,
+      checkedInAt: doc.checkedInAt ? doc.checkedInAt.toISOString() : undefined,
       respondedAt: doc.respondedAt ? doc.respondedAt.toISOString() : undefined,
     };
   }
@@ -760,6 +766,7 @@ export async function updateGuestRsvpRecord(
     confirmedPasses: number;
     attendingMembers: string[];
     dietaryNotes?: string;
+    qrCodeToken?: string;
   }
 ): Promise<GuestRecord | null> {
   const respondedAt = new Date().toISOString();
@@ -786,6 +793,7 @@ export async function updateGuestRsvpRecord(
       dietaryNotes: updated.dietaryNotes,
       tableName: updated.tableName,
       qrCodeToken: updated.qrCodeToken,
+      checkedInAt: updated.checkedInAt ? updated.checkedInAt.toISOString() : undefined,
       respondedAt,
     };
   }
@@ -802,12 +810,95 @@ export async function updateGuestRsvpRecord(
   return updated;
 }
 
+export async function updateGuestTable(
+  eventId: string,
+  guestId: string,
+  tableName: string
+): Promise<GuestRecord | null> {
+  const cleanTable = tableName.trim() || undefined;
+  if (isMongoConfigured()) {
+    await connectToDatabase();
+    const updated = await GuestModel.findOneAndUpdate(
+      { _id: guestId, eventId },
+      { tableName: cleanTable },
+      { new: true }
+    ).lean();
+    if (!updated) return null;
+    return {
+      id: String(updated._id),
+      eventId: updated.eventId,
+      token: updated.token,
+      name: updated.name,
+      phone: updated.phone,
+      maxPasses: updated.maxPasses,
+      confirmedPasses: updated.confirmedPasses,
+      partyMembers: updated.partyMembers,
+      attendingMembers: updated.attendingMembers,
+      rsvpStatus: updated.rsvpStatus,
+      dietaryNotes: updated.dietaryNotes,
+      tableName: updated.tableName,
+      qrCodeToken: updated.qrCodeToken,
+      checkedInAt: updated.checkedInAt ? updated.checkedInAt.toISOString() : undefined,
+      respondedAt: updated.respondedAt ? updated.respondedAt.toISOString() : undefined,
+    };
+  }
+
+  const store = getMemoryStore();
+  const existing = store.guests.get(guestId);
+  if (!existing || existing.eventId !== eventId) return null;
+  const updated: GuestRecord = { ...existing, tableName: cleanTable };
+  store.guests.set(guestId, updated);
+  return updated;
+}
+
+export async function checkInGuestByQr(
+  qrToken: string
+): Promise<
+  | { ok: true; guest: GuestRecord }
+  | { ok: false; status: number; error: string; alreadyCheckedIn?: boolean }
+> {
+  const verified = verifyGuestQrToken(qrToken);
+  if (!verified) {
+    return { ok: false, status: 400, error: 'Código QR inválido o manipulado.' };
+  }
+
+  const guest = await findGuestByToken(verified.eventId, verified.guestToken);
+  if (!guest) {
+    return { ok: false, status: 404, error: 'Invitado no encontrado para este pase QR.' };
+  }
+
+  if (guest.rsvpStatus !== 'confirmed') {
+    return { ok: false, status: 409, error: 'El invitado no tiene una confirmación activa.' };
+  }
+
+  if (guest.checkedInAt) {
+    return {
+      ok: false,
+      status: 409,
+      alreadyCheckedIn: true,
+      error: `Este pase ya fue escaneado previamente (${guest.name}).`,
+    };
+  }
+
+  const checkedInAt = new Date().toISOString();
+  if (isMongoConfigured()) {
+    await connectToDatabase();
+    await GuestModel.findByIdAndUpdate(guest.id, { checkedInAt: new Date(checkedInAt) });
+  } else {
+    getMemoryStore().guests.set(guest.id, { ...guest, checkedInAt });
+  }
+
+  return { ok: true, guest: { ...guest, checkedInAt } };
+}
+
 export function computeEventMetrics(guests: readonly GuestRecord[]): EventMetrics {
   let confirmedGuests = 0;
   let declinedGuests = 0;
   let pendingGuests = 0;
   let assignedPasses = 0;
   let confirmedPasses = 0;
+  let checkedInGuests = 0;
+  let checkedInPasses = 0;
 
   for (const guest of guests) {
     assignedPasses += guest.maxPasses;
@@ -815,6 +906,10 @@ export function computeEventMetrics(guests: readonly GuestRecord[]): EventMetric
     if (guest.rsvpStatus === 'confirmed') confirmedGuests += 1;
     else if (guest.rsvpStatus === 'declined') declinedGuests += 1;
     else pendingGuests += 1;
+    if (guest.checkedInAt) {
+      checkedInGuests += 1;
+      checkedInPasses += guest.confirmedPasses;
+    }
   }
 
   return {
@@ -824,6 +919,8 @@ export function computeEventMetrics(guests: readonly GuestRecord[]): EventMetric
     pendingGuests,
     assignedPasses,
     confirmedPasses,
+    checkedInGuests,
+    checkedInPasses,
     familiesCount: guests.length,
   };
 }

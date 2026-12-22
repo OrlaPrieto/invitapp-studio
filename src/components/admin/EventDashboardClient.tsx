@@ -7,11 +7,13 @@ import {
   Download,
   ExternalLink,
   Monitor,
+  Pencil,
   Smartphone,
   Sparkles,
   Users,
 } from 'lucide-react';
 import { AVAILABLE_BLOCK_KEYS, type AvailableBlockKey } from '@/engine/schemas/block-keys';
+import { BlockContentEditor, type EditorTab } from './BlockContentEditor';
 import type { EventMetrics, EventRecord, GuestRecord } from '@/engine/services/event.service';
 import { useI18n } from '@/engine/i18n/I18nProvider';
 import { pickLocalized } from '@/engine/i18n/messages';
@@ -32,6 +34,7 @@ export function EventDashboardClient({
 }: EventDashboardClientProps) {
   const { locale, t } = useI18n();
   const [event, setEvent] = useState<EventRecord>(initialEvent);
+  const [editorTab, setEditorTab] = useState<EditorTab>('general');
   const [previewDevice, setPreviewDevice] = useState<'mobile' | 'desktop'>('mobile');
   const [simulateEventDay, setSimulateEventDay] = useState(false);
   const [previewKey, setPreviewKey] = useState(0);
@@ -278,27 +281,51 @@ export function EventDashboardClient({
                       <p className="text-sm font-medium text-slate-900">{blockTitle}</p>
                       <p className="text-xs text-slate-500">{blockSubtitle}</p>
                     </div>
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={enabled}
-                      aria-label={blockTitle}
-                      onClick={() => handleToggleBlock(key)}
-                      className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${
-                        enabled ? 'bg-emerald-500' : 'bg-slate-300'
-                      }`}
-                    >
-                      <span
-                        className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${
-                          enabled ? 'translate-x-6' : 'translate-x-1'
+                    <div className="flex shrink-0 items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditorTab(key);
+                          document
+                            .getElementById('block-content-editor')
+                            ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                        }}
+                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 px-2.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                      >
+                        <Pencil className="h-3 w-3" />
+                        {locale === 'es' ? 'Editar' : 'Edit'}
+                      </button>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={enabled}
+                        aria-label={blockTitle}
+                        onClick={() => handleToggleBlock(key)}
+                        className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${
+                          enabled ? 'bg-emerald-500' : 'bg-slate-300'
                         }`}
-                      />
-                    </button>
+                      >
+                        <span
+                          className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${
+                            enabled ? 'translate-x-6' : 'translate-x-1'
+                          }`}
+                        />
+                      </button>
+                    </div>
                   </div>
                 );
               })}
             </div>
           </section>
+
+          <BlockContentEditor
+            event={event}
+            activeTab={editorTab}
+            onSelectTab={setEditorTab}
+            manifest={activeManifest}
+            saving={saving}
+            onSavePatch={savePatch}
+          />
 
           {activeManifest && (
             <section className="rounded-2xl border border-slate-200 bg-white p-5">

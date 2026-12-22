@@ -14,6 +14,7 @@ import {
 import { AVAILABLE_BLOCK_KEYS, type AvailableBlockKey } from '@/engine/schemas/block-keys';
 import type { EventMetrics, EventRecord, GuestRecord } from '@/engine/services/event.service';
 import { useI18n } from '@/engine/i18n/I18nProvider';
+import { pickLocalized } from '@/engine/i18n/messages';
 import type { ThemeManifest } from '@/themes/types';
 
 interface EventDashboardClientProps {
@@ -29,7 +30,7 @@ export function EventDashboardClient({
   metrics,
   manifests,
 }: EventDashboardClientProps) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const [event, setEvent] = useState<EventRecord>(initialEvent);
   const [previewDevice, setPreviewDevice] = useState<'mobile' | 'desktop'>('mobile');
   const [simulateEventDay, setSimulateEventDay] = useState(false);
@@ -147,7 +148,8 @@ export function EventDashboardClient({
             </span>
           </div>
           <p className="mt-1 text-xs text-slate-500">
-            /{event.slug} · Active Theme: {activeManifest?.name ?? event.theme.themeId}
+            /{event.slug} ·{' '}
+            {activeManifest ? pickLocalized(activeManifest.name, locale) : event.theme.themeId}
           </p>
         </div>
 
@@ -265,20 +267,22 @@ export function EventDashboardClient({
               {AVAILABLE_BLOCK_KEYS.map((key) => {
                 const enabled = isBlockEnabled(key);
                 const meta = activeManifest?.blockLabels[key];
+                const blockTitle = meta ? pickLocalized(meta.title, locale) : key;
+                const blockSubtitle = meta ? pickLocalized(meta.subtitle, locale) : '';
                 return (
                   <div
                     key={key}
                     className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3.5"
                   >
                     <div>
-                      <p className="text-sm font-medium text-slate-900">{meta?.title ?? key}</p>
-                      <p className="text-xs text-slate-500">{meta?.subtitle ?? ''}</p>
+                      <p className="text-sm font-medium text-slate-900">{blockTitle}</p>
+                      <p className="text-xs text-slate-500">{blockSubtitle}</p>
                     </div>
                     <button
                       type="button"
                       role="switch"
                       aria-checked={enabled}
-                      aria-label={`Toggle ${meta?.title ?? key}`}
+                      aria-label={blockTitle}
                       onClick={() => handleToggleBlock(key)}
                       className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${
                         enabled ? 'bg-emerald-500' : 'bg-slate-300'
@@ -300,7 +304,7 @@ export function EventDashboardClient({
             <section className="rounded-2xl border border-slate-200 bg-white p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-700">
-                  {t.admin.themeStudio}: {activeManifest.name}
+                  {t.admin.themeStudio}: {pickLocalized(activeManifest.name, locale)}
                 </h2>
                 <select
                   aria-label="Select theme"
@@ -314,14 +318,14 @@ export function EventDashboardClient({
                           colorOverrides: {},
                         },
                       },
-                      `Theme switched to ${e.target.value}.`
+                      `Tema actualizado: ${e.target.value}.`
                     )
                   }
                   className="min-h-9 rounded-lg border border-slate-300 px-3 text-xs font-medium text-slate-800"
                 >
                   {manifests.map((m) => (
                     <option key={m.id} value={m.id}>
-                      {m.name}
+                      {pickLocalized(m.name, locale)}
                     </option>
                   ))}
                 </select>
@@ -345,7 +349,9 @@ export function EventDashboardClient({
                             onChange={(e) => handleColorChange(descriptor.token, e.target.value)}
                             className="h-5 w-5 cursor-pointer border-0 bg-transparent p-0"
                           />
-                          <span className="text-slate-700">{descriptor.label}</span>
+                          <span className="text-slate-700">
+                            {pickLocalized(descriptor.label, locale)}
+                          </span>
                         </label>
                       );
                     })}

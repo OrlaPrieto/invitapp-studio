@@ -1,6 +1,8 @@
 'use client';
 
 import type { BlockKey } from '@/engine/schemas/block-keys';
+import { useI18n } from '@/engine/i18n/I18nProvider';
+import { pickLocalized } from '@/engine/i18n/messages';
 import type { InvitationRuntimeContext, ThemePlugin } from '@/themes/types';
 import { BaseHeroBlock } from '@/themes/_base/blocks/HeroBlock';
 import { BaseHostsBlock } from '@/themes/_base/blocks/HostsBlock';
@@ -20,7 +22,8 @@ interface BlockResolverProps {
 }
 
 export function BlockResolver({ blockKey, customTitle, plugin, runtime }: BlockResolverProps) {
-  const defaultTitle = plugin.manifest.blockLabels[blockKey].title;
+  const { locale } = useI18n();
+  const defaultTitle = pickLocalized(plugin.manifest.blockLabels[blockKey].title, locale);
   const title = customTitle?.trim() || defaultTitle;
 
   switch (blockKey) {

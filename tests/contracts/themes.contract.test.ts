@@ -4,6 +4,7 @@ import { createElement } from 'react';
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { AVAILABLE_BLOCK_KEYS, BLOCK_KEYS } from '@/engine/schemas/block-keys';
+import { pickLocalized } from '@/engine/i18n/messages';
 import {
   DEFAULT_THEME_ID,
   listThemeManifests,
@@ -101,7 +102,8 @@ describe('Automated ThemePlugin Contract', () => {
         expect(manifest.id).toMatch(/^[a-z0-9-]+$/);
         for (const key of BLOCK_KEYS) {
           expect(manifest.blockLabels[key]).toBeDefined();
-          expect(manifest.blockLabels[key].title.length).toBeGreaterThan(0);
+          expect(pickLocalized(manifest.blockLabels[key].title, 'es').length).toBeGreaterThan(0);
+          expect(pickLocalized(manifest.blockLabels[key].title, 'en').length).toBeGreaterThan(0);
         }
 
         const manifestFile = path.join(process.cwd(), 'src/themes', manifest.id, 'manifest.ts');

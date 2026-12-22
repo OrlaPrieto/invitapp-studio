@@ -1,5 +1,12 @@
 export type Locale = 'es' | 'en';
 
+export type LocalizedText = string | Readonly<Record<Locale, string>>;
+
+export function pickLocalized(value: LocalizedText, locale: Locale): string {
+  if (typeof value === 'string') return value;
+  return value[locale] ?? value.es;
+}
+
 export const DEFAULT_LOCALE: Locale = 'es';
 export const LOCALE_STORAGE_KEY = 'invitapp_locale';
 

@@ -1,5 +1,6 @@
 import type { ComponentType, ReactNode } from 'react';
 import type { BlockKey } from '@/engine/schemas/block-keys';
+import type { LocalizedText } from '@/engine/i18n/messages';
 import type {
   EventPublicView,
   EventType,
@@ -27,7 +28,7 @@ export type ThemeTokenKey = keyof ThemeTokens;
 
 export interface EditableColorDescriptor {
   token: '--bg-primary' | '--surface' | '--accent' | '--accent-secondary' | '--text-primary';
-  label: string;
+  label: LocalizedText;
   defaultValue: string;
 }
 
@@ -41,19 +42,19 @@ export interface FontPreset {
 
 export interface AudioPreset {
   id: string;
-  label: string;
+  label: LocalizedText;
   url: string;
 }
 
 export interface BlockLabelMeta {
-  title: string;
-  subtitle: string;
+  title: LocalizedText;
+  subtitle: LocalizedText;
 }
 
 export interface ThemeManifest {
   id: string;
-  name: string;
-  description: string;
+  name: LocalizedText;
+  description: LocalizedText;
   version: string;
   category: 'classic' | 'travel' | 'editorial' | 'cinema' | 'music';
   supportedEventTypes: readonly EventType[];

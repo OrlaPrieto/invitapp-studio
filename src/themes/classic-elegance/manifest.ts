@@ -2,9 +2,11 @@ import type { ThemeManifest } from '@/themes/types';
 
 export const classicEleganceManifest: ThemeManifest = {
   id: 'classic-elegance',
-  name: 'Classic Editorial',
-  description:
-    'Timeless, understated editorial design for weddings and Sweet 15 / Quinceanera celebrations, with display serif typography, balanced whitespace, and warm accents.',
+  name: { es: 'Clásico Editorial', en: 'Classic Editorial' },
+  description: {
+    es: 'Diseño sobrio y atemporal para bodas y XV años, con tipografía serif editorial, espacio negativo equilibrado y acentos cálidos.',
+    en: 'Timeless, understated editorial design for weddings and Sweet 15 celebrations, with display serif typography and warm accents.',
+  },
   version: '1.0.0',
   category: 'classic',
   supportedEventTypes: ['wedding', 'quinceanera', 'other'],
@@ -23,11 +25,11 @@ export const classicEleganceManifest: ThemeManifest = {
     '--radius': '14px',
   },
   editableColors: [
-    { token: '--accent', label: 'Primary Accent', defaultValue: '#9e7f47' },
-    { token: '--accent-secondary', label: 'Secondary Accent', defaultValue: '#4f6250' },
-    { token: '--bg-primary', label: 'Ivory Background', defaultValue: '#faf7f2' },
-    { token: '--surface', label: 'Card Surface', defaultValue: '#ffffff' },
-    { token: '--text-primary', label: 'Primary Text', defaultValue: '#1f1d1b' },
+    { token: '--accent', label: { es: 'Acento principal', en: 'Primary Accent' }, defaultValue: '#9e7f47' },
+    { token: '--accent-secondary', label: { es: 'Acento secundario', en: 'Secondary Accent' }, defaultValue: '#4f6250' },
+    { token: '--bg-primary', label: { es: 'Fondo marfil', en: 'Ivory Background' }, defaultValue: '#faf7f2' },
+    { token: '--surface', label: { es: 'Tarjetas', en: 'Card Surface' }, defaultValue: '#ffffff' },
+    { token: '--text-primary', label: { es: 'Texto principal', en: 'Primary Text' }, defaultValue: '#1f1d1b' },
   ],
   fontPresets: [
     {
@@ -46,20 +48,47 @@ export const classicEleganceManifest: ThemeManifest = {
   audioPresets: [
     {
       id: 'acoustic-waltz',
-      label: 'Acoustic Waltz (optional)',
+      label: { es: 'Vals Acústico (opcional)', en: 'Acoustic Waltz (optional)' },
       url: '',
     },
   ],
   blockLabels: {
-    hero: { title: 'Editorial Cover', subtitle: 'Classic welcome screen with monogram' },
-    hosts: { title: 'Honorees & Story', subtitle: 'Bio, story, and dress code' },
-    countdown: { title: 'Countdown', subtitle: 'Editorial countdown to the big day' },
-    itinerary: { title: 'Event Schedule', subtitle: 'Times, venues, map, and calendar' },
-    rsvp: { title: 'RSVP Confirmation', subtitle: 'Assigned passes and dietary notes' },
-    gifts: { title: 'Gift Registry', subtitle: 'Registries and bank transfer' },
-    music: { title: 'DJ Song Requests', subtitle: 'Music suggestions for the dance floor' },
-    guestbook: { title: 'Guestbook', subtitle: 'Messages and voice notes with moderation' },
-    hotels: { title: 'Recommended Hotels', subtitle: 'Accommodations and local travel guide' },
+    hero: {
+      title: { es: 'Portada Editorial', en: 'Editorial Cover' },
+      subtitle: { es: 'Bienvenida clásica con monograma', en: 'Classic welcome screen with monogram' },
+    },
+    hosts: {
+      title: { es: 'Protagonistas e Historia', en: 'Honorees & Story' },
+      subtitle: { es: 'Semblanza, historia y etiqueta', en: 'Bio, story, and dress code' },
+    },
+    countdown: {
+      title: { es: 'Cuenta Regresiva', en: 'Countdown' },
+      subtitle: { es: 'Contador editorial hacia el gran día', en: 'Editorial countdown to the big day' },
+    },
+    itinerary: {
+      title: { es: 'Itinerario del Evento', en: 'Event Schedule' },
+      subtitle: { es: 'Horarios, sedes, mapa y calendario', en: 'Times, venues, map, and calendar' },
+    },
+    rsvp: {
+      title: { es: 'Confirmación RSVP', en: 'RSVP Confirmation' },
+      subtitle: { es: 'Pases asignados y restricciones', en: 'Assigned passes and dietary notes' },
+    },
+    gifts: {
+      title: { es: 'Mesa de Regalos', en: 'Gift Registry' },
+      subtitle: { es: 'Tiendas y transferencia', en: 'Registries and bank transfer' },
+    },
+    music: {
+      title: { es: 'Música para el DJ', en: 'DJ Song Requests' },
+      subtitle: { es: 'Sugerencias para la pista de baile', en: 'Music suggestions for the dance floor' },
+    },
+    guestbook: {
+      title: { es: 'Libro de Firmas', en: 'Guestbook' },
+      subtitle: { es: 'Mensajes y notas de voz con moderación', en: 'Messages and voice notes with moderation' },
+    },
+    hotels: {
+      title: { es: 'Hoteles Recomendados', en: 'Recommended Hotels' },
+      subtitle: { es: 'Hospedaje y guía local', en: 'Accommodations and local travel guide' },
+    },
   },
   defaultEnabledBlocks: ['hero', 'hosts', 'countdown', 'itinerary', 'rsvp'],
   defaultBlockOrder: [

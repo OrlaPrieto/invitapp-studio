@@ -42,7 +42,11 @@ const mockRuntime: InvitationRuntimeContext = {
       audioEnabled: false,
       extraOptions: {},
     },
-    blocksOrder: AVAILABLE_BLOCK_KEYS.map((key, idx) => ({ key, enabled: true as const, order: idx })),
+    blocksOrder: AVAILABLE_BLOCK_KEYS.map((key, idx) => ({
+      key,
+      enabled: true as const,
+      order: idx,
+    })),
     blockData: {
       hero: { headline: 'Elena & Mateo', ctaLabel: 'Ver detalles' },
       hosts: { sectionTitle: 'Nuestra Historia', story: 'Historia de prueba' },
@@ -51,6 +55,10 @@ const mockRuntime: InvitationRuntimeContext = {
         items: [{ id: 'i1', time: '17:00', title: 'Ceremonia', venueName: 'Parroquia' }],
       },
       rsvp: { promptTitle: 'Confirma tu asistencia' },
+      gifts: { registries: [{ id: 'g1', label: 'Mesa de Regalos' }] },
+      music: { promptText: 'Sugiere una canción' },
+      guestbook: { promptText: 'Déjanos un mensaje', requireModeration: true },
+      hotels: { hotels: [{ id: 'ht1', name: 'Hotel Centro' }] },
     },
     seo: {},
   },
@@ -63,20 +71,23 @@ const mockRuntime: InvitationRuntimeContext = {
     attendingMembers: [],
     rsvpStatus: 'pending',
   },
+  guestbookEntries: [],
   isEventDay: false,
   isPreviewMode: false,
   countdown: { days: 10, hours: 4, minutes: 20, seconds: 5, isFinished: false },
   audio: { isPlaying: false, isAvailable: false, toggle: () => {} },
   actions: {
     submitRsvp: async () => ({ ok: true, status: 'confirmed', confirmedPasses: 2 }),
+    suggestSong: async () => {},
+    signGuestbook: async () => ({ pendingModeration: true }),
     downloadCalendarIcs: () => {},
   },
 };
 
-describe('Contrato Automático de ThemePlugins (Fase 1)', () => {
-  it('Fase 1 registra únicamente classic-elegance como predeterminado (sin travel-boarding)', () => {
+describe('Contrato Automático de ThemePlugins (Fase 2)', () => {
+  it('registra classic-elegance (predeterminado) y travel-boarding', () => {
     expect(DEFAULT_THEME_ID).toBe('classic-elegance');
-    expect(Object.keys(THEME_REGISTRY)).toEqual(['classic-elegance']);
+    expect(Object.keys(THEME_REGISTRY)).toEqual(['classic-elegance', 'travel-boarding']);
   });
 
   const manifests = listThemeManifests();
@@ -117,7 +128,7 @@ describe('Contrato Automático de ThemePlugins (Fase 1)', () => {
         }
       });
 
-      it('renderiza todos los bloques de Fase 1 y soporta fallback automático a _base/', async () => {
+      it('renderiza todos los 9 bloques (propios + fallback automático a _base/)', async () => {
         const plugin = await loadThemePlugin(manifest.id);
 
         for (const key of AVAILABLE_BLOCK_KEYS) {
@@ -127,7 +138,6 @@ describe('Contrato Automático de ThemePlugins (Fase 1)', () => {
           unmount();
         }
 
-        // Prueba explícita de fallback a _base/ cuando un tema omite todos sus bloques
         const emptyBlocksPlugin: ThemePlugin = {
           manifest: plugin.manifest,
           bundleMarker: plugin.bundleMarker,

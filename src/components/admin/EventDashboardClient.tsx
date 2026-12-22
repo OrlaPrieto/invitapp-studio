@@ -159,6 +159,12 @@ export function EventDashboardClient({
             <Users className="h-3.5 w-3.5" />
             Invitados ({metrics.totalGuests})
           </Link>
+          <Link
+            href={`/admin/${event.id}/guestbook`}
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+          >
+            Firmas y Música
+          </Link>
           <a
             href={`/api/events/${event.id}/export`}
             className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
@@ -225,7 +231,7 @@ export function EventDashboardClient({
           <section className="rounded-2xl border border-slate-200 bg-white p-5">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-700">
-                Constructor de Bloques (Fase 1)
+                Constructor de Bloques (Event Builder)
               </h2>
               {saving && <span className="text-xs text-slate-400">Guardando...</span>}
             </div>
@@ -267,9 +273,34 @@ export function EventDashboardClient({
           {/* Theme Studio */}
           {activeManifest && (
             <section className="rounded-2xl border border-slate-200 bg-white p-5">
-              <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-700">
-                Configuración de Tema: {activeManifest.name}
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-700">
+                  Configuración de Tema: {activeManifest.name}
+                </h2>
+                <select
+                  aria-label="Seleccionar tema"
+                  value={event.theme.themeId}
+                  onChange={(e) =>
+                    void savePatch(
+                      {
+                        theme: {
+                          ...event.theme,
+                          themeId: e.target.value,
+                          colorOverrides: {},
+                        },
+                      },
+                      `Tema cambiado a ${e.target.value}.`
+                    )
+                  }
+                  className="min-h-9 rounded-lg border border-slate-300 px-3 text-xs font-medium text-slate-800"
+                >
+                  {manifests.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
               <div className="mt-4 grid gap-5 sm:grid-cols-2">
                 <div>

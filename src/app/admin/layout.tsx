@@ -12,7 +12,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             </span>
             <div>
               <p className="text-sm font-semibold leading-none text-slate-900">InvitApp Studio</p>
-              <p className="mt-0.5 text-[11px] text-slate-500">Panel Administrativo · Fase 1</p>
+              <p className="mt-0.5 text-[11px] text-slate-500">Panel Administrativo · Bodas y XV Años</p>
             </div>
           </Link>
           <div className="flex items-center gap-3 text-xs">

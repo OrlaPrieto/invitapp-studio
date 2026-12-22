@@ -83,7 +83,7 @@ describe('EventDraftSchema vs EventPublishSchema (Punto 2 y Punto 5)', () => {
     expect(result.success).toBe(true);
   });
 
-  it('rechaza activar bloques fuera de Fase 1 (ej. gifts) al publicar', () => {
+  it('permite publicar bloques de Fase 2 (gifts, guestbook) y activa moderación de firmas por defecto', () => {
     const withPhase2Block = {
       slug: 'boda-fase-2',
       eventType: 'wedding' as const,
@@ -94,14 +94,19 @@ describe('EventDraftSchema vs EventPublishSchema (Punto 2 y Punto 5)', () => {
       blocksOrder: [
         { key: 'hero' as const, enabled: true, order: 0 },
         { key: 'gifts' as const, enabled: true, order: 1 },
+        { key: 'guestbook' as const, enabled: true, order: 2 },
       ],
       blockData: {
         hero: { headline: 'Ana & Luis' },
         gifts: { registries: [] },
+        guestbook: { promptText: 'Déjanos un deseo' },
       },
     };
 
     const result = EventPublishSchema.safeParse(withPhase2Block);
-    expect(result.success).toBe(false);
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.blockData.guestbook?.requireModeration).toBe(true);
+    }
   });
 });

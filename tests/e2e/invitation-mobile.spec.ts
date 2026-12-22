@@ -1,29 +1,72 @@
 import { expect, test } from '@playwright/test';
 
-test.describe('Invitación pública móvil (390x844)', () => {
-  test('renderiza classic-elegance sin scroll horizontal, ignora ?preview=1 sin sesión y permite confirmar RSVP', async ({
+test.describe('Invitaciones públicas móviles (390x844) y aislamiento de bundles', () => {
+  test('classic-elegance renderiza sin overflow, ignora ?preview=1 sin sesión y NO descarga travel-boarding', async ({
     page,
   }) => {
+    const downloadedBodies: string[] = [];
+    page.on('response', async (response) => {
+      const url = response.url();
+      if (url.endsWith('.js') || url.endsWith('.css')) {
+        try {
+          downloadedBodies.push(await response.text());
+        } catch {
+          // ignorar respuestas canceladas
+        }
+      }
+    });
+
     await page.goto('/boda-elena-y-mateo?invitado=demo-martinez&preview=1&eventDay=1');
 
     await expect(page.getByRole('heading', { name: 'Elena & Mateo' })).toBeVisible();
-
-    // Sin sesión admin, ?preview=1&eventDay=1 NO debe activar el banner de Modo Día del Evento
     await expect(page.getByText('Hoy es el Gran Día')).toHaveCount(0);
-
-    // Marcador JS presente en el DOM
     await expect(
       page.locator('[data-theme-js-marker="INVITAPP_JS_MARKER::classic-elegance"]')
     ).toBeVisible();
 
-    // Cero overflow horizontal en viewport móvil 390x844
     const hasOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth
     );
     expect(hasOverflow).toBe(false);
 
-    // Confirmación RSVP
+    // Ningún recurso JS/CSS descargado debe contener marcadores de travel-boarding
+    const combined = downloadedBodies.join('\n');
+    expect(combined).not.toContain('INVITAPP_JS_MARKER::travel-boarding');
+    expect(combined).not.toContain('INVITAPP_CSS_MARKER::travel-boarding');
+
     await page.getByRole('button', { name: 'Confirmar respuesta' }).click();
     await expect(page.getByText(/Confirmación registrada/i)).toBeVisible();
+  });
+
+  test('travel-boarding renderiza Boarding Pass sin overflow y NO descarga classic-elegance', async ({
+    page,
+  }) => {
+    const downloadedBodies: string[] = [];
+    page.on('response', async (response) => {
+      const url = response.url();
+      if (url.endsWith('.js') || url.endsWith('.css')) {
+        try {
+          downloadedBodies.push(await response.text());
+        } catch {
+          // ignorar respuestas canceladas
+        }
+      }
+    });
+
+    await page.goto('/boda-valeria-y-alejandro?invitado=travel-martinez');
+
+    await expect(page.getByText('Valeria & Alejandro')).toBeVisible();
+    await expect(
+      page.locator('[data-theme-js-marker="INVITAPP_JS_MARKER::travel-boarding"]')
+    ).toBeVisible();
+
+    const hasOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth
+    );
+    expect(hasOverflow).toBe(false);
+
+    const combined = downloadedBodies.join('\n');
+    expect(combined).not.toContain('INVITAPP_JS_MARKER::classic-elegance');
+    expect(combined).not.toContain('INVITAPP_CSS_MARKER::classic-elegance');
   });
 });

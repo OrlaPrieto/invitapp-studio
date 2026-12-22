@@ -1,17 +1,22 @@
 import type { ThemeManifest, ThemePlugin, ThemeRegistryEntry } from './types';
 import { classicEleganceManifest } from './classic-elegance/manifest';
+import { travelBoardingManifest } from './travel-boarding/manifest';
 
 export const DEFAULT_THEME_ID = 'classic-elegance';
 
 /**
- * Registro único de temas.
- * Fase 1 registra únicamente `classic-elegance`.
- * `travel-boarding` se incorpora en Fase 2.
+ * Registro único de temas (Fase 2).
+ * - `manifest` se importa síncronamente para /admin (100% datos).
+ * - `load` importa dinámicamente Layout, blocks y tokens.css para aislar el bundle móvil.
  */
 export const THEME_REGISTRY: Readonly<Record<string, ThemeRegistryEntry>> = {
   'classic-elegance': {
     manifest: classicEleganceManifest,
     load: async () => (await import('./classic-elegance')).classicEleganceTheme,
+  },
+  'travel-boarding': {
+    manifest: travelBoardingManifest,
+    load: async () => (await import('./travel-boarding')).travelBoardingTheme,
   },
 };
 

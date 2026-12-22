@@ -1,0 +1,24 @@
+[data-theme="travel-boarding"] {
+  --theme-css-marker: "INVITAPP_CSS_MARKER::travel-boarding";
+  --bg-primary: #f7f3eb;
+  --surface: #ffffff;
+  --surface-elevated: #efe8dc;
+  --text-primary: #1c1c1c;
+  --text-muted: #5d5a54;
+  --accent: #1e3a5f;
+  --accent-secondary: #c5a059;
+  --border: #dfd5c3;
+  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --radius: 16px;
+}
+
+[data-theme="travel-boarding"] .tb-perforation {
+  border-top: 2px dashed var(--border);
+  position: relative;
+}
+
+[data-theme="travel-boarding"] .tb-departure-board {
+  background-color: #1c1c1c;
+  color: #f8f5ef;
+}

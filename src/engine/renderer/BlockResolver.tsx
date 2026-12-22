@@ -7,6 +7,10 @@ import { BaseHostsBlock } from '@/themes/_base/blocks/HostsBlock';
 import { BaseCountdownBlock } from '@/themes/_base/blocks/CountdownBlock';
 import { BaseItineraryBlock } from '@/themes/_base/blocks/ItineraryBlock';
 import { BaseRsvpBlock } from '@/themes/_base/blocks/RsvpBlock';
+import { BaseGiftsBlock } from '@/themes/_base/blocks/GiftsBlock';
+import { BaseMusicBlock } from '@/themes/_base/blocks/MusicBlock';
+import { BaseGuestbookBlock } from '@/themes/_base/blocks/GuestbookBlock';
+import { BaseHotelsBlock } from '@/themes/_base/blocks/HotelsBlock';
 
 interface BlockResolverProps {
   blockKey: BlockKey;
@@ -71,6 +75,50 @@ export function BlockResolver({ blockKey, customTitle, plugin, runtime }: BlockR
           blockKey="rsvp"
           title={title}
           data={runtime.event.blockData.rsvp ?? {}}
+          runtime={runtime}
+        />
+      );
+    }
+    case 'gifts': {
+      const Component = plugin.blocks.gifts ?? BaseGiftsBlock;
+      return (
+        <Component
+          blockKey="gifts"
+          title={title}
+          data={runtime.event.blockData.gifts ?? {}}
+          runtime={runtime}
+        />
+      );
+    }
+    case 'music': {
+      const Component = plugin.blocks.music ?? BaseMusicBlock;
+      return (
+        <Component
+          blockKey="music"
+          title={title}
+          data={runtime.event.blockData.music ?? {}}
+          runtime={runtime}
+        />
+      );
+    }
+    case 'guestbook': {
+      const Component = plugin.blocks.guestbook ?? BaseGuestbookBlock;
+      return (
+        <Component
+          blockKey="guestbook"
+          title={title}
+          data={runtime.event.blockData.guestbook ?? {}}
+          runtime={runtime}
+        />
+      );
+    }
+    case 'hotels': {
+      const Component = plugin.blocks.hotels ?? BaseHotelsBlock;
+      return (
+        <Component
+          blockKey="hotels"
+          title={title}
+          data={runtime.event.blockData.hotels ?? {}}
           runtime={runtime}
         />
       );

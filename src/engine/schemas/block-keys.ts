@@ -13,15 +13,8 @@ export const BLOCK_KEYS = [
 export type BlockKey = (typeof BLOCK_KEYS)[number];
 
 /**
- * Bloques habilitados para activación en el Panel Admin y publicación en Fase 1.
- * En Fase 2 se amplía para incluir gifts, music, guestbook y hotels.
+ * Fase 2 habilita los 9 bloques completos en el Panel Admin y en publicación.
  */
-export const AVAILABLE_BLOCK_KEYS = [
-  'hero',
-  'hosts',
-  'countdown',
-  'itinerary',
-  'rsvp',
-] as const satisfies readonly BlockKey[];
+export const AVAILABLE_BLOCK_KEYS = BLOCK_KEYS;
 
 export type AvailableBlockKey = (typeof AVAILABLE_BLOCK_KEYS)[number];

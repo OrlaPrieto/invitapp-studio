@@ -3,7 +3,8 @@ import { notFound } from 'next/navigation';
 import { getAdminSession } from '@/engine/auth/requireAdminSession';
 import { InvitationRenderer } from '@/engine/renderer/InvitationRenderer';
 import { buildOpenGraphMetadata } from '@/engine/seo/buildOpenGraphMetadata';
-import { resolvePublicInvitation } from '@/engine/services/event.service';
+import { getEventBySlug, resolvePublicInvitation } from '@/engine/services/event.service';
+import { listApprovedGuestbookEntries } from '@/engine/services/social.service';
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -49,10 +50,16 @@ export default async function PublicInvitationPage({ params, searchParams }: Pag
     notFound();
   }
 
+  const rawEvent = await getEventBySlug(slug);
+  const guestbookEnabled = resolved.event.blocksOrder.some((b) => b.key === 'guestbook');
+  const guestbookEntries =
+    rawEvent && guestbookEnabled ? await listApprovedGuestbookEntries(rawEvent.id) : [];
+
   return (
     <InvitationRenderer
       event={resolved.event}
       guest={resolved.guest}
+      guestbookEntries={guestbookEntries}
       isEventDay={resolved.isEventDay}
       isPreviewMode={resolved.isPreviewMode}
     />

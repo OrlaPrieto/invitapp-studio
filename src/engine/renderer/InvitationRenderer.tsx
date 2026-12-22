@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import '@/themes/_base/tokens.css';
 import type { EventPublicView } from '@/engine/schemas/event.schema';
 import type { GuestPublicView } from '@/engine/schemas/guest.schema';
+import type { GuestbookPublicEntry } from '@/engine/schemas/social.schema';
 import { buildCalendarIcs } from '@/engine/services/calendar.service';
 import { useCountdown } from '@/engine/hooks/useCountdown';
 import { useAudioPlayer } from '@/engine/hooks/useAudioPlayer';
@@ -17,6 +18,7 @@ import { BlockResolver } from './BlockResolver';
 interface InvitationRendererProps {
   event: EventPublicView;
   guest: GuestPublicView | null;
+  guestbookEntries?: GuestbookPublicEntry[];
   isEventDay: boolean;
   isPreviewMode: boolean;
 }
@@ -24,6 +26,7 @@ interface InvitationRendererProps {
 export function InvitationRenderer({
   event,
   guest,
+  guestbookEntries = [],
   isEventDay,
   isPreviewMode,
 }: InvitationRendererProps) {
@@ -41,6 +44,53 @@ export function InvitationRenderer({
       active = false;
     };
   }, [event.theme.themeId]);
+
+  const suggestSong = useCallback(
+    async (payload: { title: string; artist: string }) => {
+      if (isPreviewMode || !guest) return;
+      const res = await fetch('/api/songs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          slug: event.slug,
+          guestToken: guest.token,
+          ...payload,
+        }),
+      });
+      const data = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error ?? 'No se pudo sugerir la canción.');
+      }
+    },
+    [event.slug, guest, isPreviewMode]
+  );
+
+  const signGuestbook = useCallback(
+    async (payload: { author: string; message: string; audioUrl?: string }) => {
+      if (isPreviewMode || !guest) {
+        return { pendingModeration: true };
+      }
+      const res = await fetch('/api/guestbook', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          slug: event.slug,
+          guestToken: guest.token,
+          ...payload,
+        }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        pendingModeration?: boolean;
+        error?: string;
+      };
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error ?? 'No se pudo guardar tu firma.');
+      }
+      return { pendingModeration: Boolean(data.pendingModeration) };
+    },
+    [event.slug, guest, isPreviewMode]
+  );
 
   const downloadCalendarIcs = useCallback(() => {
     const ics = buildCalendarIcs(event);
@@ -66,12 +116,15 @@ export function InvitationRenderer({
   const runtime: InvitationRuntimeContext = {
     event,
     guest,
+    guestbookEntries,
     isEventDay,
     isPreviewMode,
     countdown,
     audio,
     actions: {
       submitRsvp,
+      suggestSong,
+      signGuestbook,
       downloadCalendarIcs,
     },
   };

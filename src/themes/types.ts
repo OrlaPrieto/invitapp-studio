@@ -3,6 +3,7 @@ import type { BlockKey } from '@/engine/schemas/block-keys';
 import type {
   EventPublicView,
   EventType,
+  GuestbookPublicEntry,
   GuestPublicView,
   RsvpSubmissionInput,
   RsvpSubmissionResult,
@@ -74,6 +75,7 @@ export interface ThemeManifest {
 export interface InvitationRuntimeContext {
   event: EventPublicView;
   guest: GuestPublicView | null;
+  guestbookEntries: GuestbookPublicEntry[];
   isEventDay: boolean;
   isPreviewMode: boolean;
   countdown: {
@@ -90,6 +92,12 @@ export interface InvitationRuntimeContext {
   };
   actions: {
     submitRsvp: (payload: RsvpSubmissionInput) => Promise<RsvpSubmissionResult>;
+    suggestSong: (payload: { title: string; artist: string }) => Promise<void>;
+    signGuestbook: (payload: {
+      author: string;
+      message: string;
+      audioUrl?: string;
+    }) => Promise<{ pendingModeration: boolean }>;
     downloadCalendarIcs: () => void;
   };
 }

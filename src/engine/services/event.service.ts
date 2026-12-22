@@ -116,6 +116,7 @@ export function toGuestPublicView(guest: GuestRecord): GuestPublicView {
 /* ---------- In-memory store (dev local sin MongoDB y tests) ---------- */
 
 const DEFAULT_DEMO_EVENT_ID = 'evt-demo-elena-mateo';
+const TRAVEL_DEMO_EVENT_ID = 'evt-demo-valeria-alejandro';
 
 function createInitialDemoEvents(): Map<string, EventRecord> {
   const now = new Date().toISOString();
@@ -232,7 +233,140 @@ function createInitialDemoEvents(): Map<string, EventRecord> {
     updatedAt: now,
   };
 
-  return new Map([[demoEvent.id, demoEvent]]);
+  const travelDemoEvent: EventRecord = {
+    id: TRAVEL_DEMO_EVENT_ID,
+    slug: 'boda-valeria-y-alejandro',
+    eventType: 'wedding',
+    status: 'active',
+    title: 'Boda Valeria & Alejandro (Viajes)',
+    eventDate: '2026-10-17T22:00:00.000Z',
+    timezone: 'America/Mexico_City',
+    honorees: [
+      { id: 'v1', name: 'Valeria Méndez', roleLabel: 'Pasajera 1', attributes: [] },
+      { id: 'v2', name: 'Alejandro Ruiz', roleLabel: 'Pasajero 2', attributes: [] },
+    ],
+    theme: {
+      themeId: 'travel-boarding',
+      colorOverrides: {},
+      fontPresetId: 'playfair-inter',
+      audioEnabled: false,
+      extraOptions: {},
+    },
+    blocksOrder: [
+      { key: 'hero', enabled: true, order: 0 },
+      { key: 'hosts', enabled: true, order: 1 },
+      { key: 'countdown', enabled: true, order: 2 },
+      { key: 'itinerary', enabled: true, order: 3 },
+      { key: 'rsvp', enabled: true, order: 4 },
+      { key: 'gifts', enabled: true, order: 5 },
+      { key: 'music', enabled: true, order: 6 },
+      { key: 'guestbook', enabled: true, order: 7 },
+      { key: 'hotels', enabled: true, order: 8 },
+    ],
+    blockData: {
+      hero: {
+        eyebrow: 'WEDDING AIRLINES · BOARDING PASS',
+        headline: 'Valeria & Alejandro',
+        subheadline: 'Oaxaca Destination Wedding',
+        ctaLabel: 'Desliza para embarcar',
+        originLabel: 'CDMX',
+        destinationLabel: 'OAXACA, MÉXICO',
+        eventCode: 'VA-2026',
+      },
+      hosts: {
+        sectionTitle: 'Oaxaca · Destination Wedding',
+        story: 'Empaca tus maletas y acompáñanos a celebrar nuestro destino favorito juntos.',
+        dressCode: 'Guayabera Formal / Summer Chic',
+      },
+      countdown: {
+        label: 'Tiempo para el despegue',
+        finishedMessage: '¡Bienvenidos a bordo!',
+      },
+      itinerary: {
+        items: [
+          {
+            id: 'tb-1',
+            code: 'VA-1630',
+            time: '16:30',
+            title: 'Ceremonia Religiosa',
+            venueName: 'Templo de Santo Domingo',
+            mapsUrl: 'https://maps.google.com/?q=Templo+de+Santo+Domingo+Oaxaca',
+            statusLabel: 'ON TIME',
+            iconKey: 'ceremony',
+          },
+          {
+            id: 'tb-2',
+            code: 'VA-1800',
+            time: '18:00',
+            title: 'Cóctel de Bienvenida',
+            venueName: 'Jardín Etnobotánico',
+            statusLabel: 'GATE OPEN',
+            iconKey: 'cocktail',
+          },
+          {
+            id: 'tb-3',
+            code: 'VA-1930',
+            time: '19:30',
+            title: 'Banquete & Recepción',
+            venueName: 'Quinta Real Oaxaca',
+            statusLabel: 'BOARDING',
+            iconKey: 'dinner',
+          },
+        ],
+        enableAddToCalendar: true,
+      },
+      rsvp: {
+        promptTitle: 'Online Check-in / Confirmación',
+        acceptLabel: 'Confirmar Check-in',
+        declineLabel: 'No podré viajar',
+        allowDietaryNotes: true,
+        allowIndividualGuestSelection: true,
+        generateQrPass: false,
+      },
+      gifts: {
+        introText: 'Tu presencia en Oaxaca es nuestro mejor regalo. Si deseas sumarte a nuestra luna de miel:',
+        registries: [
+          {
+            id: 'g1',
+            label: 'Fondo de Luna de Miel (Regalar Millas)',
+            bankName: 'BBVA',
+            bankClabe: '012180001234567890',
+          },
+        ],
+      },
+      music: {
+        promptText: '¿Qué canción no puede faltar en la pista?',
+        maxSuggestionsPerGuest: 2,
+      },
+      guestbook: {
+        promptText: 'Déjanos un mensaje en nuestra bitácora de viaje',
+        allowVoiceNotes: false,
+        requireModeration: true,
+      },
+      hotels: {
+        hotels: [
+          {
+            id: 'ht-1',
+            name: 'Hotel Quinta Real Oaxaca',
+            promoCode: 'BODAVA2026',
+            distanceNote: 'A 3 minutos caminando de Santo Domingo',
+          },
+        ],
+      },
+    },
+    webhooks: { enabled: false, secretHeaderName: 'x-invitapp-signature' },
+    seo: {
+      ogTitle: 'Boda Valeria & Alejandro · Oaxaca 2026',
+      ogDescription: 'Boarding Pass de nuestra boda destino en Oaxaca.',
+    },
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  return new Map([
+    [demoEvent.id, demoEvent],
+    [travelDemoEvent.id, travelDemoEvent],
+  ]);
 }
 
 function createInitialDemoGuests(): Map<string, GuestRecord> {
@@ -272,6 +406,18 @@ function createInitialDemoGuests(): Map<string, GuestRecord> {
       maxPasses: 1,
       confirmedPasses: 0,
       partyMembers: ['Eduardo Torres'],
+      attendingMembers: [],
+      rsvpStatus: 'pending',
+    },
+    {
+      id: 'gst-4',
+      eventId: TRAVEL_DEMO_EVENT_ID,
+      token: 'travel-martinez',
+      name: 'Familia Martínez',
+      phone: '525512345678',
+      maxPasses: 3,
+      confirmedPasses: 0,
+      partyMembers: ['Valeria M.', 'Javier M.', 'Camila M.'],
       attendingMembers: [],
       rsvpStatus: 'pending',
     },

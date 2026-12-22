@@ -14,7 +14,7 @@ export async function GET(_request: Request, context: RouteContext) {
   const { eventId } = await context.params;
   const event = await getEventById(eventId);
   if (!event) {
-    return NextResponse.json({ error: 'Evento no encontrado.' }, { status: 404 });
+    return NextResponse.json({ error: 'Event not found.' }, { status: 404 });
   }
 
   const songs = await listSongsByEvent(eventId);

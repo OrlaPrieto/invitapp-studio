@@ -16,27 +16,27 @@ import {
 import { createSignedDirectUpload } from '@/engine/services/media-sign.service';
 import { exportGuestsToCsv } from '@/engine/services/csv.service';
 
-describe('Visibilidad de borradores, archivados y ?preview=1 (Punto 3)', () => {
+describe('Draft, archived, and ?preview=1 visibility rules', () => {
   beforeEach(() => {
     resetMemoryStoreForTests();
     resetRateLimitStoreForTests();
   });
 
-  it('oculta eventos en draft sin sesión admin (incluso con ?preview=1) y los muestra con sesión admin', async () => {
+  it('hides draft events without an admin session (even with ?preview=1) and shows them with an admin session', async () => {
     await createEventDraft({
-      slug: 'evento-borrador',
-      title: 'Evento en Borrador',
+      slug: 'draft-event',
+      title: 'Draft Event',
       eventDate: '2026-12-01T18:00:00.000Z',
     });
 
-    const anon = await resolvePublicInvitation('evento-borrador', {
+    const anon = await resolvePublicInvitation('draft-event', {
       hasAdminSession: false,
       previewRequested: true,
       eventDayRequested: true,
     });
     expect(anon).toBeNull();
 
-    const admin = await resolvePublicInvitation('evento-borrador', {
+    const admin = await resolvePublicInvitation('draft-event', {
       hasAdminSession: true,
       previewRequested: true,
       eventDayRequested: true,
@@ -46,22 +46,22 @@ describe('Visibilidad de borradores, archivados y ?preview=1 (Punto 3)', () => {
     expect(admin?.isEventDay).toBe(true);
   });
 
-  it('nunca expone eventos archived en rutas públicas', async () => {
+  it('never exposes archived events on public routes', async () => {
     const created = await createEventDraft({
-      slug: 'evento-archivado',
-      title: 'Evento Archivado',
+      slug: 'archived-event',
+      title: 'Archived Event',
       eventDate: '2026-12-01T18:00:00.000Z',
     });
     await setEventStatus(created.id, 'archived');
 
-    const anon = await resolvePublicInvitation('evento-archivado', {
+    const anon = await resolvePublicInvitation('archived-event', {
       hasAdminSession: false,
       previewRequested: false,
       eventDayRequested: false,
     });
     expect(anon).toBeNull();
 
-    const admin = await resolvePublicInvitation('evento-archivado', {
+    const admin = await resolvePublicInvitation('archived-event', {
       hasAdminSession: true,
       previewRequested: true,
       eventDayRequested: true,
@@ -69,8 +69,8 @@ describe('Visibilidad de borradores, archivados y ?preview=1 (Punto 3)', () => {
     expect(admin).toBeNull();
   });
 
-  it('ignora ?preview=1&eventDay=1 en eventos active si no hay sesión admin', async () => {
-    const anon = await resolvePublicInvitation('boda-elena-y-mateo', {
+  it('ignores ?preview=1&eventDay=1 on active events when no admin session is present', async () => {
+    const anon = await resolvePublicInvitation('elena-and-mateo', {
       hasAdminSession: false,
       previewRequested: true,
       eventDayRequested: true,
@@ -80,7 +80,7 @@ describe('Visibilidad de borradores, archivados y ?preview=1 (Punto 3)', () => {
     expect(anon?.isPreviewMode).toBe(false);
     expect(anon?.isEventDay).toBe(false);
 
-    const admin = await resolvePublicInvitation('boda-elena-y-mateo', {
+    const admin = await resolvePublicInvitation('elena-and-mateo', {
       hasAdminSession: true,
       previewRequested: true,
       eventDayRequested: true,
@@ -91,12 +91,12 @@ describe('Visibilidad de borradores, archivados y ?preview=1 (Punto 3)', () => {
   });
 });
 
-describe('Seguridad: src/proxy.ts y Rate Limiting', () => {
+describe('Security: src/proxy.ts and rate limiting', () => {
   beforeEach(() => {
     resetRateLimitStoreForTests();
   });
 
-  it('bloquea TODOS los métodos (GET, POST, PATCH, DELETE) de /api/events/* sin sesión', async () => {
+  it('blocks ALL HTTP methods (GET, POST, PATCH, DELETE) on /api/events/* without a session', async () => {
     for (const method of ['GET', 'POST', 'PATCH', 'DELETE'] as const) {
       const req = new NextRequest('http://localhost:3000/api/events/evt-1', { method });
       const res = await proxy(req);
@@ -107,7 +107,7 @@ describe('Seguridad: src/proxy.ts y Rate Limiting', () => {
     expect((await proxy(getListReq)).status).toBe(401);
   });
 
-  it('permite /api/events con cookie de sesión admin firmada y redirige /admin sin sesión', async () => {
+  it('allows /api/events with a valid signed admin session cookie and redirects /admin without a session', async () => {
     const anonAdminReq = new NextRequest('http://localhost:3000/admin');
     const redirectRes = await proxy(anonAdminReq);
     expect(redirectRes.status).toBe(307);
@@ -122,7 +122,7 @@ describe('Seguridad: src/proxy.ts y Rate Limiting', () => {
     expect(okRes.status).toBe(200);
   });
 
-  it('aplica rate limiting en login y devuelve allowed: false al exceder el límite', async () => {
+  it('enforces login rate limiting and blocks requests once threshold is exceeded', async () => {
     for (let i = 0; i < RATE_LIMIT_POLICIES.login.limit; i += 1) {
       const r = await checkRateLimit(RATE_LIMIT_POLICIES.login, '10.0.0.1');
       expect(r.allowed).toBe(true);
@@ -132,7 +132,7 @@ describe('Seguridad: src/proxy.ts y Rate Limiting', () => {
     expect(blocked.remaining).toBe(0);
   });
 
-  it('genera firma directa para Cloudinary y CSV con enlace de invitación', () => {
+  it('generates direct Cloudinary upload signatures and guest CSV with invitation links', () => {
     const signed = createSignedDirectUpload({
       purpose: 'image',
       mimeType: 'image/webp',
@@ -149,7 +149,7 @@ describe('Seguridad: src/proxy.ts y Rate Limiting', () => {
           id: 'g1',
           eventId: 'e1',
           token: 'tok-1',
-          name: 'Familia López',
+          name: 'Lopez Family',
           maxPasses: 2,
           confirmedPasses: 2,
           partyMembers: ['Ana', 'Juan'],
@@ -158,9 +158,9 @@ describe('Seguridad: src/proxy.ts y Rate Limiting', () => {
         },
       ],
       'https://invitapp.example',
-      'boda-elena-y-mateo'
+      'elena-and-mateo'
     );
-    expect(csv).toContain('Familia López');
-    expect(csv).toContain('https://invitapp.example/boda-elena-y-mateo?invitado=tok-1');
+    expect(csv).toContain('Lopez Family');
+    expect(csv).toContain('https://invitapp.example/elena-and-mateo?guest=tok-1');
   });
 });

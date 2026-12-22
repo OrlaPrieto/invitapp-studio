@@ -18,7 +18,7 @@ export async function GET(_request: Request, context: RouteContext) {
   const { eventId } = await context.params;
   const event = await getEventById(eventId);
   if (!event) {
-    return NextResponse.json({ error: 'Evento no encontrado.' }, { status: 404 });
+    return NextResponse.json({ error: 'Event not found.' }, { status: 404 });
   }
 
   const entries = await listAllGuestbookEntriesForAdmin(eventId);
@@ -34,17 +34,17 @@ export async function PATCH(request: Request, context: RouteContext) {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: 'JSON inválido.' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid JSON body.' }, { status: 400 });
   }
 
   const parsed = GuestbookModerationSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: 'Datos de moderación inválidos.' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid moderation payload.' }, { status: 400 });
   }
 
   const updated = await moderateGuestbookEntry(eventId, parsed.data.entryId, parsed.data.approved);
   if (!updated) {
-    return NextResponse.json({ error: 'Firma no encontrada.' }, { status: 404 });
+    return NextResponse.json({ error: 'Guestbook entry not found.' }, { status: 404 });
   }
 
   return NextResponse.json({ entry: updated });

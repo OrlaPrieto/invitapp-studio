@@ -12,34 +12,33 @@ import { processRsvpSubmission } from '@/engine/services/rsvp.service';
 import { dispatchSignedWebhook, signWebhookPayload } from '@/engine/services/webhook.service';
 import { UploadSignRequestSchema } from '@/engine/schemas/upload.schema';
 
-describe('Fase 3: QR HMAC, Check-in, Mesas, Webhooks y Audio', () => {
+describe('QR HMAC, check-in, seating, webhooks, and voice notes', () => {
   beforeEach(() => {
     resetMemoryStoreForTests();
   });
 
-  it('firma y verifica tokens QR HMAC y rechaza tokens manipulados', () => {
+  it('signs and verifies HMAC QR tokens and rejects tampered tokens', () => {
     const token = signGuestQrToken('evt-demo-elena-mateo', 'demo-martinez');
     expect(verifyGuestQrToken(token)).toEqual({
       eventId: 'evt-demo-elena-mateo',
       guestToken: 'demo-martinez',
     });
 
-    // Manipular 1 carácter invalida la firma
     const tampered = `${token.slice(0, -1)}${token.endsWith('a') ? 'b' : 'a'}`;
     expect(verifyGuestQrToken(tampered)).toBeNull();
   });
 
-  it('permite check-in único por QR tras confirmar RSVP y rechaza escaneo duplicado', async () => {
+  it('allows single QR check-in after RSVP confirmation and rejects duplicate scans', async () => {
     const rsvp = await processRsvpSubmission({
-      slug: 'boda-elena-y-mateo',
+      slug: 'elena-and-mateo',
       guestToken: 'demo-martinez',
       status: 'confirmed',
       confirmedPasses: 2,
-      attendingMembers: ['Carlos Martínez', 'Laura Gómez'],
+      attendingMembers: ['Carlos Martinez', 'Laura Gomez'],
     });
     expect(rsvp.ok).toBe(true);
 
-    const event = await getEventBySlug('boda-elena-y-mateo');
+    const event = await getEventBySlug('elena-and-mateo');
     const qrToken = signGuestQrToken(event!.id, 'demo-martinez');
 
     const firstScan = await checkInGuestByQr(qrToken);
@@ -56,29 +55,29 @@ describe('Fase 3: QR HMAC, Check-in, Mesas, Webhooks y Audio', () => {
     expect(metrics.checkedInPasses).toBe(2);
   });
 
-  it('asigna y persiste mesas para invitados', async () => {
-    const event = await getEventBySlug('boda-elena-y-mateo');
+  it('assigns and persists table names for guests', async () => {
+    const event = await getEventBySlug('elena-and-mateo');
     const guests = await listGuestsByEvent(event!.id);
     const firstGuest = guests[0]!;
 
-    const updated = await updateGuestTable(event!.id, firstGuest.id, 'Mesa 1 · VIP');
-    expect(updated?.tableName).toBe('Mesa 1 · VIP');
+    const updated = await updateGuestTable(event!.id, firstGuest.id, 'Table 1 · VIP');
+    expect(updated?.tableName).toBe('Table 1 · VIP');
   });
 
-  it('firma y despacha webhooks RSVP con header HMAC-SHA256', async () => {
+  it('signs and dispatches RSVP webhooks with an HMAC-SHA256 header', async () => {
     const mockFetch = vi.fn(async () => new Response('ok', { status: 200 }));
     const payload = {
       event: 'rsvp.updated' as const,
       timestamp: '2026-10-01T12:00:00.000Z',
       data: {
         eventId: 'evt-1',
-        slug: 'boda-elena-y-mateo',
-        eventTitle: 'Boda Elena & Mateo',
-        guestName: 'Familia Martínez',
+        slug: 'elena-and-mateo',
+        eventTitle: 'Elena & Mateo Wedding',
+        guestName: 'Martinez Family',
         guestToken: 'demo-martinez',
         status: 'confirmed' as const,
         confirmedPasses: 2,
-        attendingMembers: ['Carlos Martínez', 'Laura Gómez'],
+        attendingMembers: ['Carlos Martinez', 'Laura Gomez'],
       },
     };
 
@@ -96,7 +95,7 @@ describe('Fase 3: QR HMAC, Check-in, Mesas, Webhooks y Audio', () => {
     expect(headers['x-invitapp-signature']).toBe(signWebhookPayload(JSON.stringify(payload)));
   });
 
-  it('valida tipo MIME y tamaño máximo para notas de voz en UploadSignRequestSchema', () => {
+  it('validates MIME type and max file size for voice note uploads', () => {
     expect(
       UploadSignRequestSchema.safeParse({
         purpose: 'audio',
@@ -118,7 +117,7 @@ describe('Fase 3: QR HMAC, Check-in, Mesas, Webhooks y Audio', () => {
       UploadSignRequestSchema.safeParse({
         purpose: 'audio',
         mimeType: 'audio/mpeg',
-        bytes: 25 * 1024 * 1024, // > 10 MB
+        bytes: 25 * 1024 * 1024,
       }).success
     ).toBe(false);
   });

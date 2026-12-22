@@ -36,11 +36,11 @@ export function EventSettingsClient({ initialEvent }: { initialEvent: EventRecor
       });
       const data = (await res.json()) as { event?: EventRecord; error?: string };
       if (!res.ok || !data.event) {
-        setFeedback(data.error ?? 'Error al guardar ajustes.');
+        setFeedback(data.error ?? 'Failed to save settings.');
         return;
       }
       setEvent(data.event);
-      setFeedback('Ajustes guardados correctamente.');
+      setFeedback('Settings saved successfully.');
     } finally {
       setSaving(false);
     }
@@ -51,11 +51,15 @@ export function EventSettingsClient({ initialEvent }: { initialEvent: EventRecor
     setFeedback(null);
     try {
       const res = await fetch(`/api/events/${event.id}/webhooks/test`, { method: 'POST' });
-      const data = (await res.json()) as { delivered?: boolean; statusCode?: number; error?: string };
+      const data = (await res.json()) as {
+        delivered?: boolean;
+        statusCode?: number;
+        error?: string;
+      };
       setFeedback(
         data.delivered
-          ? `Webhook entregado con éxito (HTTP ${data.statusCode ?? 200}).`
-          : `Error al probar webhook: ${data.error ?? 'sin respuesta'}`
+          ? `Webhook delivered successfully (HTTP ${data.statusCode ?? 200}).`
+          : `Webhook test failed: ${data.error ?? 'no response'}`
       );
     } finally {
       setTesting(false);
@@ -70,10 +74,10 @@ export function EventSettingsClient({ initialEvent }: { initialEvent: EventRecor
           className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Volver al dashboard
+          Back to dashboard
         </Link>
         <h1 className="mt-1 text-2xl font-semibold text-slate-900">
-          Ajustes y Webhooks · {event.title}
+          Settings & Webhooks · {event.title}
         </h1>
       </div>
 
@@ -82,8 +86,11 @@ export function EventSettingsClient({ initialEvent }: { initialEvent: EventRecor
         className="max-w-2xl space-y-5 rounded-2xl border border-slate-200 bg-white p-6"
       >
         <div>
-          <label htmlFor="event-status" className="block text-xs font-semibold uppercase text-slate-600">
-            Estado del evento
+          <label
+            htmlFor="event-status"
+            className="block text-xs font-semibold uppercase text-slate-600"
+          >
+            Event Status
           </label>
           <select
             id="event-status"
@@ -91,9 +98,9 @@ export function EventSettingsClient({ initialEvent }: { initialEvent: EventRecor
             onChange={(e) => setStatus(e.target.value as EventRecord['status'])}
             className="mt-1.5 min-h-10 w-full rounded-lg border border-slate-300 px-3 text-sm"
           >
-            <option value="draft">Borrador (solo visible con sesión admin)</option>
-            <option value="active">Activo (público)</option>
-            <option value="archived">Archivado (nunca público · 404)</option>
+            <option value="draft">Draft (visible only with admin session)</option>
+            <option value="active">Active (public)</option>
+            <option value="archived">Archived (never public · 404)</option>
           </select>
         </div>
 
@@ -101,7 +108,7 @@ export function EventSettingsClient({ initialEvent }: { initialEvent: EventRecor
           <div className="flex items-center gap-2">
             <Webhook className="h-4 w-4 text-indigo-600" />
             <h2 className="text-sm font-semibold text-slate-900">
-              Webhook n8n / WhatsApp al confirmar RSVP
+              n8n / WhatsApp Webhook on RSVP Confirmation
             </h2>
           </div>
 
@@ -112,20 +119,20 @@ export function EventSettingsClient({ initialEvent }: { initialEvent: EventRecor
               onChange={(e) => setWebhookEnabled(e.target.checked)}
               className="h-4 w-4"
             />
-            Activar envío automático firmado (HMAC-SHA256)
+            Enable automatic HMAC-SHA256 signed dispatch
           </label>
 
           <div className="mt-3 space-y-3">
             <input
               type="url"
-              placeholder="https://tu-instancia.n8n.cloud/webhook/rsvp"
+              placeholder="https://your-instance.n8n.cloud/webhook/rsvp"
               value={webhookUrl}
               onChange={(e) => setWebhookUrl(e.target.value)}
               className="min-h-10 w-full rounded-lg border border-slate-300 px-3 text-sm"
             />
             <input
               type="text"
-              placeholder="Header de firma (x-invitapp-signature)"
+              placeholder="Signature header (x-invitapp-signature)"
               value={secretHeader}
               onChange={(e) => setSecretHeader(e.target.value)}
               className="min-h-10 w-full rounded-lg border border-slate-300 px-3 text-sm"
@@ -141,7 +148,7 @@ export function EventSettingsClient({ initialEvent }: { initialEvent: EventRecor
             disabled={saving}
             className="min-h-10 rounded-lg bg-slate-900 px-5 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-60"
           >
-            {saving ? 'Guardando...' : 'Guardar ajustes'}
+            {saving ? 'Saving...' : 'Save Settings'}
           </button>
           <button
             type="button"
@@ -150,7 +157,7 @@ export function EventSettingsClient({ initialEvent }: { initialEvent: EventRecor
             className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-300 px-4 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
           >
             <Send className="h-3.5 w-3.5" />
-            {testing ? 'Enviando prueba...' : 'Probar webhook'}
+            {testing ? 'Sending test...' : 'Test Webhook'}
           </button>
         </div>
       </form>

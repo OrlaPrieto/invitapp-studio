@@ -9,21 +9,21 @@ import {
   submitSongSuggestion,
 } from '@/engine/services/social.service';
 
-describe('Moderación de firmas y sugerencias musicales (Fase 2)', () => {
+describe('Guestbook moderation and song suggestions', () => {
   beforeEach(() => {
     resetMemoryStoreForTests();
     resetSocialStoreForTests();
   });
 
-  it('mantiene las firmas ocultas por defecto hasta que el administrador las aprueba', async () => {
-    const event = await getEventBySlug('boda-valeria-y-alejandro');
+  it('keeps new guestbook entries hidden by default until approved by admin', async () => {
+    const event = await getEventBySlug('valeria-and-alejandro');
     expect(event).not.toBeNull();
 
     const created = await submitGuestbookEntry({
-      slug: 'boda-valeria-y-alejandro',
+      slug: 'valeria-and-alejandro',
       guestToken: 'travel-martinez',
-      author: 'Familia Martínez',
-      message: '¡Les deseamos un viaje increíble juntos!',
+      author: 'Martinez Family',
+      message: 'Wishing you an unforgettable journey together!',
     });
 
     expect(created.ok).toBe(true);
@@ -31,38 +31,36 @@ describe('Moderación de firmas y sugerencias musicales (Fase 2)', () => {
     expect(created.pendingModeration).toBe(true);
     expect(created.entry.approved).toBe(false);
 
-    // Antes de aprobar, la vista pública NO debe incluir la firma
     const publicBefore = await listApprovedGuestbookEntries(event!.id);
     expect(publicBefore).toHaveLength(0);
 
-    // Tras aprobar en /admin, aparece en la vista pública
     await moderateGuestbookEntry(event!.id, created.entry.id, true);
     const publicAfter = await listApprovedGuestbookEntries(event!.id);
     expect(publicAfter).toHaveLength(1);
-    expect(publicAfter[0]?.author).toBe('Familia Martínez');
+    expect(publicAfter[0]?.author).toBe('Martinez Family');
   });
 
-  it('registra sugerencias de canciones y respeta el límite máximo por invitado', async () => {
-    const event = await getEventBySlug('boda-valeria-y-alejandro');
+  it('records DJ song suggestions and enforces the per-guest maximum limit', async () => {
+    const event = await getEventBySlug('valeria-and-alejandro');
     expect(event).not.toBeNull();
 
     const first = await submitSongSuggestion({
-      slug: 'boda-valeria-y-alejandro',
+      slug: 'valeria-and-alejandro',
       guestToken: 'travel-martinez',
-      title: 'Cielito Lindo',
-      artist: 'Mariachi Vargas',
+      title: 'September',
+      artist: 'Earth, Wind & Fire',
     });
     const second = await submitSongSuggestion({
-      slug: 'boda-valeria-y-alejandro',
+      slug: 'valeria-and-alejandro',
       guestToken: 'travel-martinez',
-      title: 'La Bikina',
-      artist: 'Luis Miguel',
+      title: 'Dancing Queen',
+      artist: 'ABBA',
     });
     const third = await submitSongSuggestion({
-      slug: 'boda-valeria-y-alejandro',
+      slug: 'valeria-and-alejandro',
       guestToken: 'travel-martinez',
-      title: 'Canción Extra',
-      artist: 'Artista',
+      title: 'Extra Song',
+      artist: 'Artist',
     });
 
     expect(first.ok).toBe(true);

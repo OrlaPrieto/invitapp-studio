@@ -5,9 +5,9 @@ import { travelBoardingManifest } from './travel-boarding/manifest';
 export const DEFAULT_THEME_ID = 'classic-elegance';
 
 /**
- * Registro único de temas (Fase 2).
- * - `manifest` se importa síncronamente para /admin (100% datos).
- * - `load` importa dinámicamente Layout, blocks y tokens.css para aislar el bundle móvil.
+ * Single theme registry.
+ * - `manifest` is imported synchronously for /admin (pure serializable data).
+ * - `load` dynamically imports Layout, blocks, and tokens.css to keep mobile bundles isolated.
  */
 export const THEME_REGISTRY: Readonly<Record<string, ThemeRegistryEntry>> = {
   'classic-elegance': {
@@ -27,7 +27,7 @@ export function listThemeManifests(): ThemeManifest[] {
 export function getThemeManifest(themeId: string): ThemeManifest {
   const entry = THEME_REGISTRY[themeId] ?? THEME_REGISTRY[DEFAULT_THEME_ID];
   if (!entry) {
-    throw new Error(`No existe ningún tema registrado para "${themeId}".`);
+    throw new Error(`No registered theme found for "${themeId}".`);
   }
   return entry.manifest;
 }
@@ -35,7 +35,7 @@ export function getThemeManifest(themeId: string): ThemeManifest {
 export async function loadThemePlugin(themeId: string): Promise<ThemePlugin> {
   const entry = THEME_REGISTRY[themeId] ?? THEME_REGISTRY[DEFAULT_THEME_ID];
   if (!entry) {
-    throw new Error(`No existe ningún tema registrado para "${themeId}".`);
+    throw new Error(`No registered theme found for "${themeId}".`);
   }
   return entry.load();
 }

@@ -34,7 +34,7 @@ export function BaseHotelsBlock({ title, data }: BlockPropsMap['hotels']) {
             )}
             {hotel.promoCode && (
               <p className="mt-1 text-xs">
-                Código preferencial: <strong style={{ color: 'var(--accent)' }}>{hotel.promoCode}</strong>
+                Promo code: <strong style={{ color: 'var(--accent)' }}>{hotel.promoCode}</strong>
               </p>
             )}
             {hotel.bookingUrl && (
@@ -45,7 +45,7 @@ export function BaseHotelsBlock({ title, data }: BlockPropsMap['hotels']) {
                 className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-xs font-medium underline"
                 style={{ color: 'var(--accent)' }}
               >
-                Reservar hospedaje
+                Book stay
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
             )}
@@ -61,7 +61,7 @@ export function BaseHotelsBlock({ title, data }: BlockPropsMap['hotels']) {
           className="mt-4 flex min-h-11 w-full items-center justify-center rounded-full border text-xs font-medium uppercase tracking-wider"
           style={{ borderColor: 'var(--accent)', color: 'var(--accent)' }}
         >
-          Ver guía de viaje
+          View Travel Guide
         </a>
       )}
     </section>

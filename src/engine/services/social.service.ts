@@ -42,23 +42,23 @@ export async function submitSongSuggestion(
 ): Promise<{ ok: true; song: SongSuggestionRecord } | { ok: false; status: number; error: string }> {
   const parsed = SongSuggestionInputSchema.safeParse(rawInput);
   if (!parsed.success) {
-    return { ok: false, status: 400, error: parsed.error.issues[0]?.message ?? 'Datos inválidos.' };
+    return { ok: false, status: 400, error: parsed.error.issues[0]?.message ?? 'Invalid song payload.' };
   }
 
   const input = parsed.data;
   const event = await getEventBySlug(input.slug);
   if (!event || event.status !== 'active') {
-    return { ok: false, status: 404, error: 'Evento no disponible.' };
+    return { ok: false, status: 404, error: 'Event not available.' };
   }
 
   const musicEnabled = event.blocksOrder.some((b) => b.key === 'music' && b.enabled);
   if (!musicEnabled) {
-    return { ok: false, status: 400, error: 'Las sugerencias de música están deshabilitadas.' };
+    return { ok: false, status: 400, error: 'Song suggestions are disabled for this event.' };
   }
 
   const guest = await findGuestByToken(event.id, input.guestToken);
   if (!guest) {
-    return { ok: false, status: 404, error: 'Invitado no encontrado.' };
+    return { ok: false, status: 404, error: 'Guest not found.' };
   }
 
   const maxPerGuest = event.blockData.music?.maxSuggestionsPerGuest ?? 2;
@@ -68,7 +68,7 @@ export async function submitSongSuggestion(
     return {
       ok: false,
       status: 400,
-      error: `Ya alcanzaste el máximo de ${maxPerGuest} canciones sugeridas.`,
+      error: `You have reached the maximum of ${maxPerGuest} song suggestion(s).`,
     };
   }
 
@@ -138,26 +138,26 @@ export async function submitGuestbookEntry(
 > {
   const parsed = GuestbookEntryInputSchema.safeParse(rawInput);
   if (!parsed.success) {
-    return { ok: false, status: 400, error: parsed.error.issues[0]?.message ?? 'Mensaje inválido.' };
+    return { ok: false, status: 400, error: parsed.error.issues[0]?.message ?? 'Invalid message.' };
   }
 
   const input = parsed.data;
   const event = await getEventBySlug(input.slug);
   if (!event || event.status !== 'active') {
-    return { ok: false, status: 404, error: 'Evento no disponible.' };
+    return { ok: false, status: 404, error: 'Event not available.' };
   }
 
   const guestbookEnabled = event.blocksOrder.some((b) => b.key === 'guestbook' && b.enabled);
   if (!guestbookEnabled) {
-    return { ok: false, status: 400, error: 'El libro de firmas está deshabilitado.' };
+    return { ok: false, status: 400, error: 'Guestbook is disabled for this event.' };
   }
 
   const guest = await findGuestByToken(event.id, input.guestToken);
   if (!guest) {
-    return { ok: false, status: 404, error: 'Invitado no encontrado.' };
+    return { ok: false, status: 404, error: 'Guest not found.' };
   }
 
-  /** Moderación activa por defecto si el campo no fue explícitamente desactivado */
+  /** Moderation enabled by default unless explicitly disabled */
   const requireModeration = event.blockData.guestbook?.requireModeration ?? true;
   const approved = !requireModeration;
   const now = new Date().toISOString();

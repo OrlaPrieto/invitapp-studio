@@ -29,11 +29,11 @@ export function BaseRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp']) {
       });
       setFeedback(
         result.status === 'confirmed'
-          ? `¡Confirmación guardada para ${result.confirmedPasses} pase(s)!`
-          : 'Gracias por avisarnos. Tu respuesta fue registrada.'
+          ? `RSVP confirmed for ${result.confirmedPasses} pass(es)!`
+          : 'Thank you for letting us know. Your response has been recorded.'
       );
     } catch (err) {
-      setFeedback(err instanceof Error ? err.message : 'No se pudo registrar tu confirmación.');
+      setFeedback(err instanceof Error ? err.message : 'Could not save your RSVP.');
     } finally {
       setSubmitting(false);
     }
@@ -51,12 +51,12 @@ export function BaseRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp']) {
 
       {!guest ? (
         <p className="mt-4 text-center text-sm" style={{ color: 'var(--text-muted)' }}>
-          Abre tu enlace personal enviado por WhatsApp para confirmar tu asistencia.
+          Open your personalized link from WhatsApp to confirm your attendance.
         </p>
       ) : (
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <p className="text-center text-sm" style={{ color: 'var(--text-muted)' }}>
-            <strong>{guest.name}</strong> · {guest.maxPasses} pase(s) reservado(s)
+            <strong>{guest.name}</strong> · {guest.maxPasses} reserved pass(es)
           </p>
 
           <div className="grid grid-cols-2 gap-3">
@@ -70,7 +70,7 @@ export function BaseRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp']) {
                 borderColor: 'var(--accent)',
               }}
             >
-              {data.acceptLabel || 'Confirmar'}
+              {data.acceptLabel || 'Accept'}
             </button>
             <button
               type="button"
@@ -82,14 +82,14 @@ export function BaseRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp']) {
                 borderColor: 'var(--border)',
               }}
             >
-              {data.declineLabel || 'No podré asistir'}
+              {data.declineLabel || 'Decline'}
             </button>
           </div>
 
           {status === 'confirmed' && (
             <div>
               <label className="block text-xs font-medium" htmlFor="rsvp-passes">
-                Número de asistentes
+                Number of guests
               </label>
               <select
                 id="rsvp-passes"
@@ -100,7 +100,7 @@ export function BaseRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp']) {
               >
                 {Array.from({ length: guest.maxPasses }, (_, i) => i + 1).map((num) => (
                   <option key={num} value={num}>
-                    {num} {num === 1 ? 'persona' : 'personas'}
+                    {num} {num === 1 ? 'guest' : 'guests'}
                   </option>
                 ))}
               </select>
@@ -110,14 +110,14 @@ export function BaseRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp']) {
           {data.allowDietaryNotes !== false && status === 'confirmed' && (
             <div>
               <label className="block text-xs font-medium" htmlFor="rsvp-diet">
-                Restricciones alimentarias o mensaje
+                Dietary restrictions or notes
               </label>
               <input
                 id="rsvp-diet"
                 type="text"
                 value={dietaryNotes}
                 onChange={(e) => setDietaryNotes(e.target.value)}
-                placeholder="Ej. Vegetariano, alergia a nueces..."
+                placeholder="e.g. Vegetarian, nut allergy..."
                 className="mt-1 min-h-11 w-full rounded-[var(--radius)] border px-3 text-sm"
                 style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border)' }}
               />
@@ -130,7 +130,7 @@ export function BaseRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp']) {
             className="min-h-11 w-full rounded-full text-sm font-medium text-white disabled:opacity-60"
             style={{ backgroundColor: 'var(--accent)' }}
           >
-            {submitting ? 'Enviando...' : 'Guardar respuesta'}
+            {submitting ? 'Submitting...' : 'Save response'}
           </button>
 
           {feedback && (

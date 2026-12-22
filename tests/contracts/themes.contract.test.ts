@@ -30,9 +30,9 @@ function collectThemeFiles(dir: string): string[] {
 
 const mockRuntime: InvitationRuntimeContext = {
   event: {
-    slug: 'boda-test',
+    slug: 'test-wedding',
     eventType: 'wedding',
-    title: 'Boda Test',
+    title: 'Test Wedding',
     eventDate: '2026-10-17T22:00:00.000Z',
     timezone: 'America/Mexico_City',
     honorees: [{ id: 'h1', name: 'Elena', attributes: [] }],
@@ -48,26 +48,26 @@ const mockRuntime: InvitationRuntimeContext = {
       order: idx,
     })),
     blockData: {
-      hero: { headline: 'Elena & Mateo', ctaLabel: 'Ver detalles' },
-      hosts: { sectionTitle: 'Nuestra Historia', story: 'Historia de prueba' },
-      countdown: { label: 'Faltan' },
+      hero: { headline: 'Elena & Mateo', ctaLabel: 'View Details' },
+      hosts: { sectionTitle: 'Our Story', story: 'Sample story' },
+      countdown: { label: 'Counting down' },
       itinerary: {
-        items: [{ id: 'i1', time: '17:00', title: 'Ceremonia', venueName: 'Parroquia' }],
+        items: [{ id: 'i1', time: '17:00', title: 'Ceremony', venueName: 'Main Parish' }],
       },
-      rsvp: { promptTitle: 'Confirma tu asistencia' },
-      gifts: { registries: [{ id: 'g1', label: 'Mesa de Regalos' }] },
-      music: { promptText: 'Sugiere una canción' },
-      guestbook: { promptText: 'Déjanos un mensaje', requireModeration: true },
-      hotels: { hotels: [{ id: 'ht1', name: 'Hotel Centro' }] },
+      rsvp: { promptTitle: 'Confirm Your Attendance' },
+      gifts: { registries: [{ id: 'g1', label: 'Gift Registry' }] },
+      music: { promptText: 'Suggest a song' },
+      guestbook: { promptText: 'Leave us a message', requireModeration: true },
+      hotels: { hotels: [{ id: 'ht1', name: 'Downtown Hotel' }] },
     },
     seo: {},
   },
   guest: {
     token: 'tok-test',
-    name: 'Familia Prueba',
+    name: 'Test Family',
     maxPasses: 2,
     confirmedPasses: 0,
-    partyMembers: ['Persona 1', 'Persona 2'],
+    partyMembers: ['Guest 1', 'Guest 2'],
     attendingMembers: [],
     rsvpStatus: 'pending',
   },
@@ -80,13 +80,15 @@ const mockRuntime: InvitationRuntimeContext = {
     submitRsvp: async () => ({ ok: true, status: 'confirmed', confirmedPasses: 2 }),
     suggestSong: async () => {},
     signGuestbook: async () => ({ pendingModeration: true }),
-    uploadVoiceNoteDirect: async () => ({ url: 'https://res.cloudinary.com/demo/video/upload/test.webm' }),
+    uploadVoiceNoteDirect: async () => ({
+      url: 'https://res.cloudinary.com/demo/video/upload/test.webm',
+    }),
     downloadCalendarIcs: () => {},
   },
 };
 
-describe('Contrato Automático de ThemePlugins (Fase 2)', () => {
-  it('registra classic-elegance (predeterminado) y travel-boarding', () => {
+describe('Automated ThemePlugin Contract', () => {
+  it('registers classic-elegance (default) and travel-boarding', () => {
     expect(DEFAULT_THEME_ID).toBe('classic-elegance');
     expect(Object.keys(THEME_REGISTRY)).toEqual(['classic-elegance', 'travel-boarding']);
   });
@@ -94,8 +96,8 @@ describe('Contrato Automático de ThemePlugins (Fase 2)', () => {
   const manifests = listThemeManifests();
 
   for (const manifest of manifests) {
-    describe(`Tema registrado: ${manifest.id}`, () => {
-      it('cumple el contrato de manifest síncrono y no contiene marcadores de bundle', () => {
+    describe(`Registered theme: ${manifest.id}`, () => {
+      it('satisfies the synchronous manifest contract without bundle markers or CSS imports', () => {
         expect(manifest.id).toMatch(/^[a-z0-9-]+$/);
         for (const key of BLOCK_KEYS) {
           expect(manifest.blockLabels[key]).toBeDefined();
@@ -109,7 +111,7 @@ describe('Contrato Automático de ThemePlugins (Fase 2)', () => {
         expect(rawManifest).not.toContain('tokens.css');
       });
 
-      it('carga dinámicamente con marcador JS/CSS único y sin imports prohibidos ni fetch()', async () => {
+      it('lazy-loads with unique JS/CSS markers and zero forbidden imports or fetch()', async () => {
         const plugin = await loadThemePlugin(manifest.id);
         expect(plugin.manifest.id).toBe(manifest.id);
         expect(plugin.bundleMarker).toBe(`INVITAPP_JS_MARKER::${manifest.id}`);
@@ -129,7 +131,7 @@ describe('Contrato Automático de ThemePlugins (Fase 2)', () => {
         }
       });
 
-      it('renderiza todos los 9 bloques (propios + fallback automático a _base/)', async () => {
+      it('renders all 9 blocks (custom + automatic _base fallback)', async () => {
         const plugin = await loadThemePlugin(manifest.id);
 
         for (const key of AVAILABLE_BLOCK_KEYS) {

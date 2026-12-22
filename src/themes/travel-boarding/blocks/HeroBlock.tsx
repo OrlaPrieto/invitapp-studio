@@ -6,8 +6,8 @@ import type { BlockPropsMap } from '@/themes/types';
 
 function formatEventDateShort(iso: string): string {
   const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return 'PRÓXIMAMENTE';
-  return new Intl.DateTimeFormat('es-MX', {
+  if (Number.isNaN(date.getTime())) return 'COMING SOON';
+  return new Intl.DateTimeFormat('en-US', {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -18,10 +18,10 @@ function formatEventDateShort(iso: string): string {
 
 export function TravelHeroBlock({ data, runtime }: BlockPropsMap['hero']) {
   const reducedMotion = useReducedMotion();
-  const passengerName = runtime.guest?.name?.toUpperCase() || 'INVITADO ESPECIAL';
+  const passengerName = runtime.guest?.name?.toUpperCase() || 'SPECIAL GUEST';
   const flightCode = data.eventCode || 'VA-2026';
   const origin = data.originLabel || 'CDMX';
-  const destination = data.destinationLabel || 'DESTINO';
+  const destination = data.destinationLabel || 'DESTINATION';
   const gateTime = runtime.event.blockData.itinerary?.items?.[0]?.time || '16:00';
 
   return (
@@ -131,7 +131,7 @@ export function TravelHeroBlock({ data, runtime }: BlockPropsMap['hero']) {
               style={{ color: 'var(--accent)' }}
             >
               <ChevronUp className="h-4 w-4" style={{ color: 'var(--accent-secondary)' }} />
-              <span>{data.ctaLabel || 'Desliza para embarcar'}</span>
+              <span>{data.ctaLabel || 'Swipe Up to Board'}</span>
             </motion.a>
           </div>
         </div>

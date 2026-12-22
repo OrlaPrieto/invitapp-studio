@@ -37,15 +37,14 @@ export function EventDashboardClient({
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [publishIssues, setPublishIssues] = useState<Array<{ path: string; message: string }>>([]);
 
-  const activeManifest =
-    manifests.find((m) => m.id === event.theme.themeId) ?? manifests[0];
+  const activeManifest = manifests.find((m) => m.id === event.theme.themeId) ?? manifests[0];
 
   function isBlockEnabled(key: AvailableBlockKey): boolean {
     const found = event.blocksOrder.find((b) => b.key === key);
     return found ? found.enabled : false;
   }
 
-  async function savePatch(patch: Partial<EventRecord>, message = 'Cambios guardados en borrador.') {
+  async function savePatch(patch: Partial<EventRecord>, message = 'Draft changes saved.') {
     setSaving(true);
     setStatusMessage(null);
     setPublishIssues([]);
@@ -57,7 +56,7 @@ export function EventDashboardClient({
       });
       const data = (await res.json()) as { event?: EventRecord; error?: string };
       if (!res.ok || !data.event) {
-        setStatusMessage(data.error ?? 'Error al guardar cambios.');
+        setStatusMessage(data.error ?? 'Failed to save changes.');
         return;
       }
       setEvent(data.event);
@@ -111,13 +110,13 @@ export function EventDashboardClient({
         issues?: Array<{ path: string; message: string }>;
       };
       if (!res.ok || !data.event) {
-        setStatusMessage(data.error ?? 'No se pudo publicar el evento.');
+        setStatusMessage(data.error ?? 'Could not publish event.');
         setPublishIssues(data.issues ?? []);
         return;
       }
       setEvent(data.event);
       setPreviewKey((k) => k + 1);
-      setStatusMessage('Evento publicado y disponible al público.');
+      setStatusMessage('Event published and live for guests.');
     } finally {
       setPublishing(false);
     }
@@ -127,12 +126,11 @@ export function EventDashboardClient({
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 lg:flex-row lg:items-center">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-xl font-semibold text-slate-900">
-              {event.title || '(Sin título)'}
+              {event.title || '(Untitled Event)'}
             </h1>
             <span
               className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase ${
@@ -143,11 +141,11 @@ export function EventDashboardClient({
                     : 'bg-amber-50 text-amber-700'
               }`}
             >
-              {event.status === 'active' ? 'ACTIVO (PÚBLICO)' : event.status.toUpperCase()}
+              {event.status === 'active' ? 'ACTIVE (PUBLIC)' : event.status.toUpperCase()}
             </span>
           </div>
           <p className="mt-1 text-xs text-slate-500">
-            /{event.slug} · Tema activo: {activeManifest?.name ?? event.theme.themeId}
+            /{event.slug} · Active Theme: {activeManifest?.name ?? event.theme.themeId}
           </p>
         </div>
 
@@ -157,38 +155,38 @@ export function EventDashboardClient({
             className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
           >
             <Users className="h-3.5 w-3.5" />
-            Invitados ({metrics.totalGuests})
+            Guests ({metrics.totalGuests})
           </Link>
           <Link
             href={`/admin/${event.id}/guestbook`}
             className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
           >
-            Firmas y Música
+            Guestbook & Music
           </Link>
           <Link
             href={`/admin/${event.id}/seating`}
             className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
           >
-            Mesas
+            Seating
           </Link>
           <Link
             href={`/admin/${event.id}/qr`}
             className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
           >
-            Pases QR
+            QR Passes
           </Link>
           <Link
             href={`/admin/${event.id}/settings`}
             className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
           >
-            Ajustes
+            Settings
           </Link>
           <a
             href={`/api/events/${event.id}/export`}
             className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
           >
             <Download className="h-3.5 w-3.5" />
-            Exportar CSV
+            Export CSV
           </a>
           <button
             type="button"
@@ -197,7 +195,11 @@ export function EventDashboardClient({
             className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-emerald-600 px-4 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
           >
             <CalendarCheck className="h-3.5 w-3.5" />
-            {publishing ? 'Publicando...' : event.status === 'active' ? 'Validar y actualizar' : 'Publicar evento'}
+            {publishing
+              ? 'Publishing...'
+              : event.status === 'active'
+                ? 'Validate & Update'
+                : 'Publish Event'}
           </button>
         </div>
       </div>
@@ -217,48 +219,43 @@ export function EventDashboardClient({
         </div>
       )}
 
-      {/* KPIs */}
       <div className="grid gap-4 sm:grid-cols-4">
         <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <p className="text-xs font-medium text-slate-500">Invitados / Familias</p>
+          <p className="text-xs font-medium text-slate-500">Guests / Families</p>
           <p className="mt-2 text-3xl font-semibold text-slate-900">{metrics.totalGuests}</p>
           <div className="mt-2 flex gap-2 text-xs">
-            <span className="text-emerald-600">{metrics.confirmedGuests} Sí</span>
+            <span className="text-emerald-600">{metrics.confirmedGuests} Yes</span>
             <span className="text-red-500">{metrics.declinedGuests} No</span>
-            <span className="text-amber-600">{metrics.pendingGuests} Pend.</span>
+            <span className="text-amber-600">{metrics.pendingGuests} Pending</span>
           </div>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <p className="text-xs font-medium text-slate-500">Asistencia QR</p>
+          <p className="text-xs font-medium text-slate-500">QR Check-in</p>
           <p className="mt-2 text-3xl font-semibold text-slate-900">
             {metrics.checkedInPasses} / {metrics.confirmedPasses}
           </p>
-          <p className="mt-2 text-xs text-slate-500">Escaneados (Día del Evento)</p>
+          <p className="mt-2 text-xs text-slate-500">Scanned (Event Day)</p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <p className="text-xs font-medium text-slate-500">Pases Asignados</p>
+          <p className="text-xs font-medium text-slate-500">Assigned Passes</p>
           <p className="mt-2 text-3xl font-semibold text-slate-900">{metrics.assignedPasses}</p>
-          <p className="mt-2 text-xs text-slate-500">Total de lugares reservados</p>
+          <p className="mt-2 text-xs text-slate-500">Total reserved seats</p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <p className="text-xs font-medium text-slate-500">Pases Confirmados</p>
+          <p className="text-xs font-medium text-slate-500">Confirmed Passes</p>
           <p className="mt-2 text-3xl font-semibold text-emerald-700">{metrics.confirmedPasses}</p>
-          <p className="mt-2 text-xs text-slate-500">
-            de {metrics.assignedPasses} pases asignados
-          </p>
+          <p className="mt-2 text-xs text-slate-500">of {metrics.assignedPasses} assigned passes</p>
         </div>
       </div>
 
-      {/* Main Grid: Builder + Theme Studio | Live Preview */}
       <div className="grid gap-6 lg:grid-cols-[1fr_430px]">
         <div className="space-y-6">
-          {/* Event Builder (Fase 1: únicamente AVAILABLE_BLOCK_KEYS) */}
           <section className="rounded-2xl border border-slate-200 bg-white p-5">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-700">
-                Constructor de Bloques (Event Builder)
+                Event Builder
               </h2>
-              {saving && <span className="text-xs text-slate-400">Guardando...</span>}
+              {saving && <span className="text-xs text-slate-400">Saving...</span>}
             </div>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               {AVAILABLE_BLOCK_KEYS.map((key) => {
@@ -277,7 +274,7 @@ export function EventDashboardClient({
                       type="button"
                       role="switch"
                       aria-checked={enabled}
-                      aria-label={`Activar ${meta?.title ?? key}`}
+                      aria-label={`Toggle ${meta?.title ?? key}`}
                       onClick={() => handleToggleBlock(key)}
                       className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${
                         enabled ? 'bg-emerald-500' : 'bg-slate-300'
@@ -295,15 +292,14 @@ export function EventDashboardClient({
             </div>
           </section>
 
-          {/* Theme Studio */}
           {activeManifest && (
             <section className="rounded-2xl border border-slate-200 bg-white p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-700">
-                  Configuración de Tema: {activeManifest.name}
+                  Theme Studio: {activeManifest.name}
                 </h2>
                 <select
-                  aria-label="Seleccionar tema"
+                  aria-label="Select theme"
                   value={event.theme.themeId}
                   onChange={(e) =>
                     void savePatch(
@@ -314,7 +310,7 @@ export function EventDashboardClient({
                           colorOverrides: {},
                         },
                       },
-                      `Tema cambiado a ${e.target.value}.`
+                      `Theme switched to ${e.target.value}.`
                     )
                   }
                   className="min-h-9 rounded-lg border border-slate-300 px-3 text-xs font-medium text-slate-800"
@@ -329,7 +325,7 @@ export function EventDashboardClient({
 
               <div className="mt-4 grid gap-5 sm:grid-cols-2">
                 <div>
-                  <p className="text-xs font-medium text-slate-600">Paleta de colores</p>
+                  <p className="text-xs font-medium text-slate-600">Color Palette</p>
                   <div className="mt-2 flex flex-wrap gap-2.5">
                     {activeManifest.editableColors.map((descriptor) => {
                       const currentValue =
@@ -354,7 +350,7 @@ export function EventDashboardClient({
 
                 <div>
                   <label htmlFor="font-preset" className="block text-xs font-medium text-slate-600">
-                    Tipografías
+                    Typography
                   </label>
                   <select
                     id="font-preset"
@@ -373,18 +369,17 @@ export function EventDashboardClient({
             </section>
           )}
 
-          {/* Últimas Confirmaciones */}
           <section className="rounded-2xl border border-slate-200 bg-white p-5">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-700">
-              Últimas Confirmaciones
+              Recent RSVPs
             </h2>
             <div className="mt-3 overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-slate-200 text-xs text-slate-500">
-                    <th className="py-2 font-medium">Invitado</th>
-                    <th className="py-2 font-medium">Pases</th>
-                    <th className="py-2 font-medium">Estatus</th>
+                    <th className="py-2 font-medium">Guest</th>
+                    <th className="py-2 font-medium">Passes</th>
+                    <th className="py-2 font-medium">Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -405,10 +400,10 @@ export function EventDashboardClient({
                           }`}
                         >
                           {guest.rsvpStatus === 'confirmed'
-                            ? 'Confirmado'
+                            ? 'Confirmed'
                             : guest.rsvpStatus === 'declined'
-                              ? 'Rechazado'
-                              : 'Pendiente'}
+                              ? 'Declined'
+                              : 'Pending'}
                         </span>
                       </td>
                     </tr>
@@ -419,11 +414,10 @@ export function EventDashboardClient({
           </section>
         </div>
 
-        {/* Live Preview Pane */}
         <aside className="rounded-2xl border border-slate-200 bg-white p-5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-700">
-              Vista Previa en Vivo
+              Live Preview
             </h2>
             <button
               type="button"
@@ -435,7 +429,7 @@ export function EventDashboardClient({
               }`}
             >
               <Sparkles className="h-3 w-3" />
-              Día del Evento {simulateEventDay ? 'ON' : 'OFF'}
+              Event Day {simulateEventDay ? 'ON' : 'OFF'}
             </button>
           </div>
 
@@ -448,7 +442,7 @@ export function EventDashboardClient({
               <iframe
                 key={`${previewUrl}-${previewKey}`}
                 src={previewUrl}
-                title="Vista previa de invitación"
+                title="Invitation live preview"
                 className="h-full w-full border-0"
               />
             </div>
@@ -465,7 +459,7 @@ export function EventDashboardClient({
               }`}
             >
               <Smartphone className="h-3.5 w-3.5" />
-              Modo Móvil
+              Mobile
             </button>
             <button
               type="button"
@@ -477,7 +471,7 @@ export function EventDashboardClient({
               }`}
             >
               <Monitor className="h-3.5 w-3.5" />
-              Modo Escritorio
+              Desktop
             </button>
           </div>
 
@@ -488,7 +482,7 @@ export function EventDashboardClient({
             className="mt-2 inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-50"
           >
             <ExternalLink className="h-3.5 w-3.5" />
-            Abrir vista previa en pestaña nueva
+            Open preview in new tab
           </a>
         </aside>
       </div>

@@ -45,7 +45,7 @@ export function BaseGiftsBlock({ title, data }: BlockPropsMap['gifts']) {
                 className="mt-2.5 inline-flex min-h-11 items-center gap-1.5 text-xs font-medium underline"
                 style={{ color: 'var(--accent)' }}
               >
-                Abrir mesa de regalos
+                Open gift registry
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
             )}

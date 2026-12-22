@@ -1,43 +1,44 @@
 ---
 name: create-theme-skin
-description: Crea e integra un nuevo tema visual aislado bajo src/themes/<theme-id>/ cumpliendo ThemePlugin, lazy loading en registry.ts, marcadores únicos JS/CSS, EventPublicView y verificación móvil 390x844.
+description: Creates and integrates a new isolated visual theme under src/themes/<theme-id>/ implementing ThemePlugin, lazy loading in registry.ts, unique JS/CSS bundle markers, EventPublicView, and 390x844 mobile verification.
 ---
 
-# Skill: Crear un Nuevo Theme Skin
+# Skill: Create a New Theme Skin
 
-## Objetivo
-Construir un tema completo y aislado dentro de `src/themes/<theme-id>/` sin modificar `src/engine/` ni `/admin`, garantizando que su JS y CSS se separen en chunks independientes.
+## Goal
+Build a complete, isolated theme inside `src/themes/<theme-id>/` without modifying `src/engine/` or `/admin`, guaranteeing its JS and CSS compile into independent chunks.
 
-## Paso 1: Definir Identidad Visual
-1. Elegir `theme-id` en `kebab-case` (ej. `travel-boarding`, `botanical-minimal`).
-2. Definir una dirección estética curada:
-   - Paleta con contraste WCAG AA para los tokens de `ThemeTokens`.
-   - Pareja tipográfica con carácter (`--font-display` + `--font-body`).
-   - Etiquetas temáticas para todos los `BLOCK_KEYS` en `manifest.blockLabels`.
-   - Al menos 2 micro-interacciones táctiles pensadas para móvil (`390×844`).
+## Step 1: Define Visual Identity
+1. Choose a `kebab-case` `theme-id` (e.g., `travel-boarding`, `botanical-minimal`).
+2. Define a curated aesthetic direction:
+   - WCAG AA compliant palette for all `ThemeTokens`.
+   - Distinct display and body font pairing (`--font-display` + `--font-body`).
+   - Thematic English `blockLabels` for all `BLOCK_KEYS` in `manifest.ts`.
+   - At least 2 tactile mobile micro-interactions (`390×844`).
 
-## Paso 2: Crear Archivos Aislados en `src/themes/<theme-id>/`
-- `manifest.ts`: **100% datos puros** (prohibido importar React, Framer Motion, `tokens.css` o escribir el marcador de bundle). Exporta `<camelId>Manifest: ThemeManifest`.
-- `tokens.css`: Scope `[data-theme="<theme-id>"]` definiendo todas las variables de `ThemeTokens` y el marcador obligatorio:
+## Step 2: Create Isolated Files in `src/themes/<theme-id>/`
+- `manifest.ts`: **100% pure serializable data** (never import React, Framer Motion, `tokens.css`, or write bundle marker strings). Exports `<camelId>Manifest: ThemeManifest`.
+- `tokens.css`: Scope `[data-theme="<theme-id>"]` defining all `ThemeTokens` variables and the required CSS marker:
   ```css
   [data-theme="<theme-id>"] {
     --theme-css-marker: "INVITAPP_CSS_MARKER::<theme-id>";
     /* ...tokens... */
   }
   ```
-- `Layout.tsx`: Marco visual, atributo `data-theme-js-marker="INVITAPP_JS_MARKER::<theme-id>"`, control de audio (`runtime.audio`) y adaptación cuando `runtime.isEventDay` es `true`.
-- `blocks/`: Implementar los bloques personalizados. Los bloques omitidos usarán automáticamente `src/themes/_base/blocks/`.
-- `assets/`: SVGs o recursos locales ligeros del tema.
-- `index.ts`: Importa `./tokens.css`, `manifest.ts`, `Layout.tsx` y los bloques; exporta `<camelId>Theme: ThemePlugin` con `bundleMarker: 'INVITAPP_JS_MARKER::<theme-id>'`.
+- `Layout.tsx`: Visual shell with `data-theme-js-marker="INVITAPP_JS_MARKER::<theme-id>"`, audio control (`runtime.audio`), and Event Day Mode presentation when `runtime.isEventDay` is `true`.
+- `blocks/`: Implement custom blocks. Omitted blocks automatically fall back to `src/themes/_base/blocks/`.
+- `assets/`: Lightweight local SVGs or visual assets.
+- `index.ts`: Imports `./tokens.css`, `manifest.ts`, `Layout.tsx`, and blocks; exports `<camelId>Theme: ThemePlugin` with `bundleMarker: 'INVITAPP_JS_MARKER::<theme-id>'`.
 
-## Paso 3: Reglas de Implementación
-- **Solo presentacional:** Prohibido importar `mongoose`, `src/engine/db`, `src/engine/services` o usar `fetch`. Consumir únicamente `props.data` y `props.runtime` (`runtime.event` es `EventPublicView`).
-- **Estilos por CSS Variables:** Usar `var(--bg-primary)`, `var(--accent)`, `var(--font-display)`, etc.
-- **Sin `any`:** Tipar cada bloque con `BlockPropsMap['hero']`, `BlockPropsMap['rsvp']`, etc.
+## Step 3: Implementation Rules
+- **English only:** All code, comments, and UI strings must be in English.
+- **Presentational only:** Never import `mongoose`, `src/engine/db`, `src/engine/services`, or call `fetch()`. Consume only `props.data` and `props.runtime` (`runtime.event` is `EventPublicView`).
+- **Token-driven styling:** Use `var(--bg-primary)`, `var(--accent)`, `var(--font-display)`, etc.
+- **Zero `any`:** Type every block with `BlockPropsMap['hero']`, `BlockPropsMap['rsvp']`, etc.
 
-## Paso 4: Registrar el Tema en `src/themes/registry.ts`
-1. Importar **solo** `<camelId>Manifest` de forma síncrona desde `./<theme-id>/manifest`.
-2. Añadir la entrada en `THEME_REGISTRY` con loader dinámico:
+## Step 4: Register in `src/themes/registry.ts`
+1. Import **only** `<camelId>Manifest` synchronously from `./<theme-id>/manifest`.
+2. Add the lazy entry in `THEME_REGISTRY`:
    ```typescript
    '<theme-id>': {
      manifest: <camelId>Manifest,
@@ -45,8 +46,8 @@ Construir un tema completo y aislado dentro de `src/themes/<theme-id>/` sin modi
    },
    ```
 
-## Paso 5: Verificación Obligatoria
-1. `npx tsc --noEmit && npm run lint`
+## Step 5: Mandatory Verification
+1. `npm run typecheck && npm run lint`
 2. `npm run test -- tests/contracts/themes.contract.test.ts`
-3. `npm run build && npm run verify:bundles` (verifica que `INVITAPP_JS_MARKER::<theme-id>` y `INVITAPP_CSS_MARKER::<theme-id>` viven en chunks separados y fuera de `/admin`).
-4. Playwright en `390x844` (vista normal + `?preview=1&eventDay=1` autenticado): sin overflow horizontal y sin descargar marcadores de otros temas registrados.
+3. `npm run build && npm run verify:bundles` (verifies `INVITAPP_JS_MARKER::<theme-id>` and `INVITAPP_CSS_MARKER::<theme-id>` live in separate chunks outside `/admin`).
+4. Playwright at `390x844` (normal + authenticated `?preview=1&eventDay=1`): zero horizontal overflow and zero downloaded markers from other registered themes.

@@ -15,7 +15,7 @@ export function TravelGiftsBlock({ title, data }: BlockPropsMap['gifts']) {
       <div className="flex items-center gap-2">
         <Gift className="h-4 w-4" style={{ color: 'var(--accent-secondary)' }} />
         <h2 className="text-sm font-bold uppercase tracking-[0.16em]" style={{ color: 'var(--accent)' }}>
-          {title || 'Fondo de Luna de Miel'}
+          {title || 'Honeymoon Fund'}
         </h2>
       </div>
       {data.introText && (
@@ -44,7 +44,7 @@ export function TravelGiftsBlock({ title, data }: BlockPropsMap['gifts']) {
                 className="mt-2 inline-flex min-h-10 items-center gap-1 text-xs font-semibold underline"
                 style={{ color: 'var(--accent)' }}
               >
-                Regalar millas / ver mesa
+                Gift miles / view registry
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
             )}

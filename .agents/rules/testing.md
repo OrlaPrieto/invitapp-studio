@@ -1,36 +1,38 @@
-# Reglas de Testing y Verificación
+# Testing & Verification Rules
 
-## 1. Pirámide de Pruebas Obligatoria
-Ninguna fase o PR se considera completo sin pasar las 4 capas de verificación:
-1. **Tipos y Lint:** `npx tsc --noEmit` y `npm run lint`.
-2. **Unit Tests (Vitest):** Lógica del engine en `tests/unit/engine/`.
-3. **Contract Tests (Vitest):** `tests/contracts/themes.contract.test.ts` sobre todos los temas registrados en `src/themes/registry.ts`.
-4. **Build + Bundle Isolation + E2E (Playwright):** `npm run build && npm run verify:bundles` y `npm run test:e2e` en viewport `390×844`.
+## 1. Mandatory Verification Pyramid
+No phase or PR is complete without passing all 4 verification layers:
+1. **Types & Lint:** `npm run typecheck` (`tsc --noEmit`) and `npm run lint`.
+2. **Unit Tests (Vitest):** Engine logic under `tests/unit/engine/`.
+3. **Contract Tests (Vitest):** `tests/contracts/themes.contract.test.ts` across every registered theme in `src/themes/registry.ts`.
+4. **Build + Bundle Isolation + E2E (Playwright):** `npm run build && npm run verify:bundles` and `npm run test:e2e` at `390×844`.
 
-## 2. Casos de Prueba Obligatorios del Engine
-- **Borradores vs. Publicación:**
-  - `EventDraftSchema` acepta textos vacíos (`""`), listas vacías (`[]`) y elementos anidados incompletos.
-  - `EventPublishSchema` rechaza publicar si algún bloque activo (`enabled: true`) tiene datos incompletos o no está en `AVAILABLE_BLOCK_KEYS`, e ignora bloques apagados.
-- **Visibilidad y Seguridad:**
-  - Sin sesión admin: `GET/POST/PATCH/DELETE /api/events/*` devuelven `401`; eventos `draft` devuelven `404`; eventos `archived` devuelven `404`; `?preview=1&eventDay=1` en un evento `active` es ignorado.
-  - Con sesión admin: `draft` y `?preview=1&eventDay=1` funcionan; `archived` nunca es público en `/[slug]`.
-  - Rate limiter responde `429` al superar el umbral en login y endpoints públicos.
-- **Proyección `EventPublicView`:**
-  - Nunca expone `webhooks` ni campos internos.
-  - Nunca incluye datos ni entradas en `blockData` / `blocksOrder` para bloques con `enabled: false`.
-- **Moderación de Firmas (Fase 2+):**
-  - `requireModeration` es `true` por defecto y las firmas pendientes no aparecen en respuestas públicas hasta ser aprobadas.
+## 2. Mandatory Engine Test Cases
+- **Drafts vs. Publishing:**
+  - `EventDraftSchema` accepts empty strings (`""`), empty arrays (`[]`), and incomplete nested items.
+  - `EventPublishSchema` rejects publishing if any active block (`enabled: true`) is incomplete or outside `AVAILABLE_BLOCK_KEYS`, and ignores disabled blocks.
+- **Visibility & Security:**
+  - Without admin session: `GET/POST/PATCH/DELETE /api/events/*` return `401`; `draft` events return `404`; `archived` events return `404`; `?preview=1&eventDay=1` on `active` events is ignored.
+  - With admin session: `draft` and `?preview=1&eventDay=1` work; `archived` is never public on `/[slug]`.
+  - Rate limiter returns `429` when thresholds are exceeded on login and public endpoints.
+- **`EventPublicView` Projection:**
+  - Never exposes `webhooks` or internal fields.
+  - Never includes `blockData` or `blocksOrder` entries for blocks with `enabled: false`.
+- **Guestbook Moderation:**
+  - `requireModeration` defaults to `true`, and pending entries stay hidden from public responses until approved.
+- **QR & Webhooks:**
+  - HMAC QR signing/verification rejects tampered or already-checked-in passes; webhooks sign payloads with HMAC-SHA256.
 
-## 3. Contrato Automático de Temas (`tests/contracts/themes.contract.test.ts`)
-Para **cada tema registrado** en `THEME_REGISTRY`:
-- Valida `manifest` síncrono (id kebab-case, tokens completos, `blockLabels` para todo `BLOCK_KEYS`, sin referencias a `INVITAPP_JS_MARKER::` ni `INVITAPP_CSS_MARKER::`).
-- Valida carga lazy mediante `loadThemePlugin(id)` y presencia de `bundleMarker === 'INVITAPP_JS_MARKER::<id>'`.
-- Verifica por análisis estático que ningún archivo bajo `src/themes/<id>/` importa `mongoose`, `src/engine/db`, `src/engine/services` ni llama a `fetch(`.
-- Verifica renderizado de todos los bloques habilitados (propios + fallback automático a `_base/`).
+## 3. Automated Theme Contract (`tests/contracts/themes.contract.test.ts`)
+For **every theme registered** in `THEME_REGISTRY`:
+- Validates synchronous `manifest` (kebab-case id, complete tokens, `blockLabels` for all `BLOCK_KEYS`, no `INVITAPP_JS_MARKER::`, `INVITAPP_CSS_MARKER::`, or CSS imports).
+- Validates lazy loading via `loadThemePlugin(id)` and `bundleMarker === 'INVITAPP_JS_MARKER::<id>'`.
+- Statically verifies no file under `src/themes/<id>/` imports `mongoose`, `src/engine/db`, `src/engine/services`, or calls `fetch(`.
+- Verifies rendering of all active blocks (custom + `_base/` fallback).
 
-## 4. Verificación de Separación de Bundles JS/CSS
-- `scripts/verify-theme-bundles.mjs` lee únicamente los temas registrados en `registry.ts` y valida en `.next/static/` que:
-  - `INVITAPP_JS_MARKER::<id>` y `INVITAPP_CSS_MARKER::<id>` existen en sus chunks propios.
-  - Ningún marcador de tema aparece en los chunks de `/admin` ni en el layout raíz.
-  - Si hay 2+ temas registrados, los marcadores de un tema no coexisten en el mismo chunk JS o CSS que los de otro tema.
-- Playwright valida en tiempo de ejecución (`390×844`) que una página pública solo descarga los marcadores del tema activo.
+## 4. JS/CSS Bundle Separation Verification
+- `scripts/verify-theme-bundles.mjs` reads only registered themes from `registry.ts` and verifies in `.next/static/` that:
+  - `INVITAPP_JS_MARKER::<id>` and `INVITAPP_CSS_MARKER::<id>` exist in their own chunks.
+  - No theme marker leaks into `/admin` or root layout chunks.
+  - When 2+ themes are registered, no JS or CSS chunk contains markers from more than one theme.
+- Playwright verifies at runtime (`390×844`) that a public page downloads zero markers from inactive themes.

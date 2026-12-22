@@ -9,12 +9,12 @@ export type EventStatus = z.infer<typeof EventStatusSchema>;
 
 const HexColorSchema = z
   .string()
-  .regex(/^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})$/, 'Debe ser un color hexadecimal válido');
+  .regex(/^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})$/, 'Must be a valid hexadecimal color');
 
 const DraftString = z.string().optional();
 const DraftUrl = z.union([z.string().url(), z.literal('')]).optional();
 
-/* ---------- 1) ESQUEMAS ESTRICTOS (publicación) ---------- */
+/* ---------- 1) STRICT SCHEMAS (used when publishing) ---------- */
 
 export const HonoreeSchema = z.object({
   id: z.string().min(1),
@@ -45,21 +45,21 @@ export const BlockDataSchemas = {
     eyebrow: z.string().max(80).optional(),
     headline: z.string().min(1).max(120),
     subheadline: z.string().max(160).optional(),
-    ctaLabel: z.string().min(1).max(50).default('Abrir invitación'),
+    ctaLabel: z.string().min(1).max(50).default('Open Invitation'),
     originLabel: z.string().max(40).optional(),
     destinationLabel: z.string().max(60).optional(),
     eventCode: z.string().max(20).optional(),
     coverImageUrl: z.string().url().optional(),
   }),
   hosts: z.object({
-    sectionTitle: z.string().min(1).max(80).default('Nuestra Historia'),
+    sectionTitle: z.string().min(1).max(80).default('Our Story'),
     story: z.string().max(1000).optional(),
     dressCode: z.string().max(120).optional(),
     couplePhotoUrl: z.string().url().optional(),
   }),
   countdown: z.object({
-    label: z.string().min(1).max(80).default('Faltan'),
-    finishedMessage: z.string().min(1).max(120).default('¡Hoy es el gran día!'),
+    label: z.string().min(1).max(80).default('Counting down'),
+    finishedMessage: z.string().min(1).max(120).default('Today is the big day!'),
   }),
   itinerary: z.object({
     items: z.array(ItineraryItemSchema).min(1).max(12),
@@ -68,9 +68,9 @@ export const BlockDataSchemas = {
   }),
   rsvp: z.object({
     deadline: z.string().datetime().optional(),
-    promptTitle: z.string().min(1).max(80).default('Confirma tu asistencia'),
-    acceptLabel: z.string().min(1).max(40).default('Confirmar asistencia'),
-    declineLabel: z.string().min(1).max(40).default('No podré asistir'),
+    promptTitle: z.string().min(1).max(80).default('Confirm your attendance'),
+    acceptLabel: z.string().min(1).max(40).default('Accept'),
+    declineLabel: z.string().min(1).max(40).default('Decline'),
     allowDietaryNotes: z.boolean().default(true),
     allowIndividualGuestSelection: z.boolean().default(true),
     generateQrPass: z.boolean().default(false),
@@ -91,11 +91,11 @@ export const BlockDataSchemas = {
       .default([]),
   }),
   music: z.object({
-    promptText: z.string().min(1).max(160).default('¿Qué canción no puede faltar en la pista?'),
+    promptText: z.string().min(1).max(160).default('Which song must be played on the dance floor?'),
     maxSuggestionsPerGuest: z.number().int().min(1).max(5).default(2),
   }),
   guestbook: z.object({
-    promptText: z.string().min(1).max(160).default('Déjanos un mensaje para recordar siempre'),
+    promptText: z.string().min(1).max(160).default('Leave us a message to remember forever'),
     allowVoiceNotes: z.boolean().default(false),
     requireModeration: z.boolean().default(true),
   }),
@@ -120,7 +120,7 @@ export type BlockDataMap = {
   [K in keyof typeof BlockDataSchemas]: z.infer<(typeof BlockDataSchemas)[K]>;
 };
 
-/* ---------- 2) ESQUEMAS RELAJADOS PARA BORRADORES ANIDADOS ---------- */
+/* ---------- 2) RELAXED SCHEMAS FOR INCOMPLETE NESTED DRAFTS ---------- */
 
 const DraftHonoreeSchema = z.object({
   id: DraftString,
@@ -266,11 +266,11 @@ export const WebhookConfigSchema = z.object({
 });
 
 /**
- * EventDraftSchema: permite guardar borradores incompletos (textos vacíos, listas vacías, ítems a medias).
+ * EventDraftSchema: allows incomplete drafts (empty strings, empty arrays, partial nested items).
  */
 export const EventDraftSchema = z.object({
   id: z.string().min(1).optional(),
-  slug: z.string().regex(/^[a-z0-9-]+$/, 'El slug debe ser kebab-case').min(3).max(80),
+  slug: z.string().regex(/^[a-z0-9-]+$/, 'Slug must be kebab-case').min(3).max(80),
   eventType: EventTypeSchema.default('wedding'),
   status: EventStatusSchema.default('draft'),
   title: z.string().max(120).default(''),
@@ -294,20 +294,20 @@ export const EventDraftSchema = z.object({
 });
 
 /**
- * EventPublishSchema: valida estrictamente campos base + ÚNICAMENTE los bloques con enabled: true
- * y permitidos en AVAILABLE_BLOCK_KEYS.
+ * EventPublishSchema: strictly validates base fields + ONLY active blocks (`enabled: true`)
+ * allowed in AVAILABLE_BLOCK_KEYS.
  */
 export const EventPublishSchema = EventDraftSchema.extend({
-  title: z.string().min(1, 'El título del evento es obligatorio').max(120),
-  eventDate: z.string().datetime('La fecha del evento debe ser ISO 8601 válida'),
-  honorees: z.array(HonoreeSchema).min(1, 'Debes indicar al menos un protagonista').max(2),
+  title: z.string().min(1, 'Event title is required').max(120),
+  eventDate: z.string().datetime('Event date must be a valid ISO 8601 datetime'),
+  honorees: z.array(HonoreeSchema).min(1, 'At least one honoree is required').max(2),
 }).superRefine((event, ctx) => {
   const activeBlocks = event.blocksOrder.filter((b) => b.enabled);
   if (activeBlocks.length === 0) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
       path: ['blocksOrder'],
-      message: 'Debe haber al menos un bloque activo para publicar el evento.',
+      message: 'At least one active block is required to publish the event.',
     });
     return;
   }
@@ -317,7 +317,7 @@ export const EventPublishSchema = EventDraftSchema.extend({
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['blocksOrder'],
-        message: `El bloque "${block.key}" no está habilitado en la fase actual.`,
+        message: `Block "${block.key}" is not enabled in the current release.`,
       });
       continue;
     }
@@ -336,8 +336,8 @@ export const EventPublishSchema = EventDraftSchema.extend({
 });
 
 /**
- * EventPublicViewSchema: proyección segura para el navegador del invitado.
- * Excluye webhooks, datos internos y bloques apagados.
+ * EventPublicViewSchema: safe projection for the guest browser.
+ * Excludes webhooks, internal fields, and disabled blocks.
  */
 export const EventPublicViewSchema = z.object({
   slug: z.string(),

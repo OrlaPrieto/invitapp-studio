@@ -6,8 +6,8 @@ const REGISTRY_PATH = path.join(ROOT, 'src/themes/registry.ts');
 const NEXT_STATIC_DIR = path.join(ROOT, '.next/static');
 
 /**
- * Extrae únicamente los IDs de temas registrados activamente en THEME_REGISTRY
- * dentro de src/themes/registry.ts (ignorando comentarios).
+ * Extracts only the actively registered theme IDs from THEME_REGISTRY
+ * in src/themes/registry.ts (ignoring commented entries).
  */
 function getRegisteredThemeIds() {
   if (!fs.existsSync(REGISTRY_PATH)) {
@@ -15,7 +15,6 @@ function getRegisteredThemeIds() {
   }
 
   const raw = fs.readFileSync(REGISTRY_PATH, 'utf8');
-  // Elimina comentarios de línea y bloque antes de leer claves
   const withoutComments = raw
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/\/\/.*$/gm, '');
@@ -52,13 +51,13 @@ function collectFiles(dir, ext) {
 
 function main() {
   if (!fs.existsSync(NEXT_STATIC_DIR)) {
-    console.error('[verify:bundles] No se encontró .next/static. Ejecuta `npm run build` primero.');
+    console.error('[verify:bundles] .next/static not found. Run `npm run build` first.');
     process.exit(1);
   }
 
   const themeIds = getRegisteredThemeIds();
   if (themeIds.length === 0) {
-    console.log('[verify:bundles] No hay temas registrados aún en src/themes/registry.ts (Fase 0). OK.');
+    console.log('[verify:bundles] No themes registered yet in src/themes/registry.ts. OK.');
     process.exit(0);
   }
 
@@ -66,7 +65,6 @@ function main() {
   const cssFiles = collectFiles(NEXT_STATIC_DIR, '.css');
 
   const errors = [];
-
   const jsMarkerHits = new Map();
   const cssMarkerHits = new Map();
 
@@ -89,11 +87,11 @@ function main() {
     }
 
     if (matchedThemes.length > 1) {
-      errors.push(`Chunk JS compartido entre múltiples temas (${matchedThemes.join(', ')}): ${rel}`);
+      errors.push(`Shared JS chunk across multiple themes (${matchedThemes.join(', ')}): ${rel}`);
     }
 
     if (matchedThemes.length > 0 && (rel.includes('/admin') || rel.includes('app/layout'))) {
-      errors.push(`Marcador JS de tema filtrado en chunk de /admin o layout raíz (${matchedThemes.join(', ')}): ${rel}`);
+      errors.push(`Theme JS marker leaked into /admin or root layout (${matchedThemes.join(', ')}): ${rel}`);
     }
   }
 
@@ -111,28 +109,30 @@ function main() {
     }
 
     if (matchedThemes.length > 1) {
-      errors.push(`Chunk CSS compartido entre múltiples temas (${matchedThemes.join(', ')}): ${rel}`);
+      errors.push(`Shared CSS chunk across multiple themes (${matchedThemes.join(', ')}): ${rel}`);
     }
   }
 
   for (const id of themeIds) {
     if (jsMarkerHits.get(id).length === 0) {
-      errors.push(`No se encontró el marcador JS "INVITAPP_JS_MARKER::${id}" en .next/static.`);
+      errors.push(`JS marker "INVITAPP_JS_MARKER::${id}" not found in .next/static.`);
     }
     if (cssMarkerHits.get(id).length === 0) {
-      errors.push(`No se encontró el marcador CSS "INVITAPP_CSS_MARKER::${id}" en .next/static.`);
+      errors.push(`CSS marker "INVITAPP_CSS_MARKER::${id}" not found in .next/static.`);
     }
   }
 
   if (errors.length > 0) {
-    console.error('[verify:bundles] Falló la verificación de aislamiento de temas:');
+    console.error('[verify:bundles] Theme bundle isolation check failed:');
     for (const err of errors) {
       console.error(`  - ${err}`);
     }
     process.exit(1);
   }
 
-  console.log(`[verify:bundles] Aislamiento JS y CSS verificado para ${themeIds.length} tema(s): ${themeIds.join(', ')}.`);
+  console.log(
+    `[verify:bundles] JS and CSS isolation verified for ${themeIds.length} theme(s): ${themeIds.join(', ')}.`
+  );
 }
 
 main();

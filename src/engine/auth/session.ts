@@ -1,5 +1,5 @@
 export const ADMIN_SESSION_COOKIE = 'invitapp_admin_session';
-const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 días
+const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
 export interface AdminSessionPayload {
   email: string;
@@ -12,7 +12,7 @@ function getSessionSecret(): string {
     return secret;
   }
   if (process.env.NODE_ENV === 'production') {
-    throw new Error('AUTH_SESSION_SECRET debe configurarse en producción (mínimo 16 caracteres).');
+    throw new Error('AUTH_SESSION_SECRET must be set in production (minimum 16 characters).');
   }
   return 'dev-only-invitapp-session-secret-change-me';
 }

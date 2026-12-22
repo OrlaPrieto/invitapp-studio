@@ -4,12 +4,12 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: 'InvitApp Studio',
-  description: 'Plataforma de invitaciones digitales interactivas para Bodas y XV Años.',
+  description: 'Interactive digital invitation platform for Weddings and Sweet 15 celebrations.',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="es">
+    <html lang="en">
       <body className="antialiased">{children}</body>
     </html>
   );

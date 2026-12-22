@@ -15,12 +15,12 @@ export async function POST(request: Request) {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: 'JSON inválido.' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid JSON body.' }, { status: 400 });
   }
 
   const parsed = QrVerifySchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: 'Token QR inválido.' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid QR token.' }, { status: 400 });
   }
 
   const result = await checkInGuestByQr(parsed.data.qrToken);

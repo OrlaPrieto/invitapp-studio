@@ -54,8 +54,8 @@ export interface EventMetrics {
 }
 
 /**
- * Proyección segura para el navegador del invitado.
- * Excluye webhooks, campos internos y cualquier bloque con `enabled: false`.
+ * Safe projection for the guest browser.
+ * Excludes webhooks, internal fields, and any block with `enabled: false`.
  */
 export function toEventPublicView(event: EventDraft): EventPublicView {
   const enabledBlocks = event.blocksOrder
@@ -117,7 +117,7 @@ export function toGuestPublicView(guest: GuestRecord): GuestPublicView {
   };
 }
 
-/* ---------- In-memory store (dev local sin MongoDB y tests) ---------- */
+/* ---------- In-memory store (local dev without MongoDB and tests) ---------- */
 
 const DEFAULT_DEMO_EVENT_ID = 'evt-demo-elena-mateo';
 const TRAVEL_DEMO_EVENT_ID = 'evt-demo-valeria-alejandro';
@@ -126,25 +126,25 @@ function createInitialDemoEvents(): Map<string, EventRecord> {
   const now = new Date().toISOString();
   const demoEvent: EventRecord = {
     id: DEFAULT_DEMO_EVENT_ID,
-    slug: 'boda-elena-y-mateo',
+    slug: 'elena-and-mateo',
     eventType: 'wedding',
     status: 'active',
-    title: 'Boda Elena & Mateo',
+    title: 'Elena & Mateo Wedding',
     eventDate: '2026-10-17T22:00:00.000Z',
     timezone: 'America/Mexico_City',
     honorees: [
       {
         id: 'h1',
-        name: 'Elena Valdés',
-        roleLabel: 'La Novia',
-        bio: 'Amante del café de especialidad, la arquitectura y los atardeceres en Oaxaca.',
+        name: 'Elena Valdes',
+        roleLabel: 'The Bride',
+        bio: 'Specialty coffee enthusiast, architecture lover, and sunset chaser.',
         attributes: [],
       },
       {
         id: 'h2',
         name: 'Mateo Serrano',
-        roleLabel: 'El Novio',
-        bio: 'Fotógrafo de fin de semana, apasionado por la música acústica y los viajes largos.',
+        roleLabel: 'The Groom',
+        bio: 'Weekend photographer, acoustic music fan, and avid traveler.',
         attributes: [],
       },
     ],
@@ -168,45 +168,45 @@ function createInitialDemoEvents(): Map<string, EventRecord> {
     ],
     blockData: {
       hero: {
-        eyebrow: 'NOS CASAMOS',
+        eyebrow: 'WE ARE GETTING MARRIED',
         headline: 'Elena & Mateo',
-        subheadline: '17 de Octubre, 2026 · San Miguel de Allende',
-        ctaLabel: 'Ver detalles',
+        subheadline: 'October 17, 2026 · San Miguel de Allende',
+        ctaLabel: 'View Details',
       },
       hosts: {
-        sectionTitle: 'Nuestra Historia',
+        sectionTitle: 'Our Story',
         story:
-          'Después de cinco años compartiendo viajes, sobremesas y sueños, queremos celebrar contigo el comienzo de nuestra siguiente etapa.',
-        dressCode: 'Formal / Etiqueta Rigurosa',
+          'After five years of shared journeys, long dinners, and big dreams, we want to celebrate the start of our next chapter with you.',
+        dressCode: 'Formal / Black Tie Optional',
       },
       countdown: {
-        label: 'Cuenta regresiva para el gran día',
-        finishedMessage: '¡Hoy celebramos nuestro enlace!',
+        label: 'Counting down to the big day',
+        finishedMessage: 'Today we celebrate our wedding!',
       },
       itinerary: {
         items: [
           {
             id: 'it-1',
             time: '16:30',
-            title: 'Ceremonia Religiosa',
-            venueName: 'Parroquia de San Miguel Arcángel',
-            address: 'Plaza Principal s/n, Zona Centro',
+            title: 'Wedding Ceremony',
+            venueName: 'Parroquia de San Miguel Arcangel',
+            address: 'Main Square, Historic Center',
             mapsUrl: 'https://maps.google.com/?q=Parroquia+de+San+Miguel+Arcangel',
             iconKey: 'ceremony',
           },
           {
             id: 'it-2',
             time: '18:30',
-            title: 'Cóctel de Bienvenida',
-            venueName: 'Jardín de los Naranjos',
-            address: 'Calz. de la Estación 45',
+            title: 'Welcome Cocktail',
+            venueName: 'Orange Blossom Garden',
+            address: 'Calz. de la Estacion 45',
             mapsUrl: 'https://maps.google.com/?q=San+Miguel+de+Allende',
             iconKey: 'cocktail',
           },
           {
             id: 'it-3',
             time: '20:00',
-            title: 'Banquete y Recepción',
+            title: 'Dinner & Reception',
             venueName: 'Hacienda San Gabriel',
             address: 'Camino a Dolores km 3',
             mapsUrl: 'https://maps.google.com/?q=San+Miguel+de+Allende',
@@ -217,12 +217,12 @@ function createInitialDemoEvents(): Map<string, EventRecord> {
         enableAddToCalendar: true,
       },
       rsvp: {
-        promptTitle: 'Confirma tu asistencia',
-        acceptLabel: 'Sí, asistiré',
-        declineLabel: 'No podré asistir',
+        promptTitle: 'Confirm Your Attendance',
+        acceptLabel: 'Joyfully Accepts',
+        declineLabel: 'Regretfully Declines',
         allowDietaryNotes: true,
         allowIndividualGuestSelection: true,
-        generateQrPass: false,
+        generateQrPass: true,
       },
     },
     webhooks: {
@@ -230,8 +230,8 @@ function createInitialDemoEvents(): Map<string, EventRecord> {
       secretHeaderName: 'x-invitapp-signature',
     },
     seo: {
-      ogTitle: 'Boda Elena & Mateo · 17 Oct 2026',
-      ogDescription: 'Te invitamos a celebrar con nosotros en San Miguel de Allende.',
+      ogTitle: 'Elena & Mateo Wedding · Oct 17, 2026',
+      ogDescription: 'Join us in celebrating our wedding in San Miguel de Allende.',
     },
     createdAt: now,
     updatedAt: now,
@@ -239,15 +239,15 @@ function createInitialDemoEvents(): Map<string, EventRecord> {
 
   const travelDemoEvent: EventRecord = {
     id: TRAVEL_DEMO_EVENT_ID,
-    slug: 'boda-valeria-y-alejandro',
+    slug: 'valeria-and-alejandro',
     eventType: 'wedding',
     status: 'active',
-    title: 'Boda Valeria & Alejandro (Viajes)',
+    title: 'Valeria & Alejandro Destination Wedding',
     eventDate: '2026-10-17T22:00:00.000Z',
     timezone: 'America/Mexico_City',
     honorees: [
-      { id: 'v1', name: 'Valeria Méndez', roleLabel: 'Pasajera 1', attributes: [] },
-      { id: 'v2', name: 'Alejandro Ruiz', roleLabel: 'Pasajero 2', attributes: [] },
+      { id: 'v1', name: 'Valeria Mendez', roleLabel: 'Passenger 1', attributes: [] },
+      { id: 'v2', name: 'Alejandro Ruiz', roleLabel: 'Passenger 2', attributes: [] },
     ],
     theme: {
       themeId: 'travel-boarding',
@@ -272,19 +272,19 @@ function createInitialDemoEvents(): Map<string, EventRecord> {
         eyebrow: 'WEDDING AIRLINES · BOARDING PASS',
         headline: 'Valeria & Alejandro',
         subheadline: 'Oaxaca Destination Wedding',
-        ctaLabel: 'Desliza para embarcar',
+        ctaLabel: 'Swipe Up to Board',
         originLabel: 'CDMX',
-        destinationLabel: 'OAXACA, MÉXICO',
+        destinationLabel: 'OAXACA, MEXICO',
         eventCode: 'VA-2026',
       },
       hosts: {
         sectionTitle: 'Oaxaca · Destination Wedding',
-        story: 'Empaca tus maletas y acompáñanos a celebrar nuestro destino favorito juntos.',
-        dressCode: 'Guayabera Formal / Summer Chic',
+        story: 'Pack your bags and join us in our favorite destination to celebrate together.',
+        dressCode: 'Formal Guayabera / Summer Chic',
       },
       countdown: {
-        label: 'Tiempo para el despegue',
-        finishedMessage: '¡Bienvenidos a bordo!',
+        label: 'Time until takeoff',
+        finishedMessage: 'Welcome aboard!',
       },
       itinerary: {
         items: [
@@ -292,7 +292,7 @@ function createInitialDemoEvents(): Map<string, EventRecord> {
             id: 'tb-1',
             code: 'VA-1630',
             time: '16:30',
-            title: 'Ceremonia Religiosa',
+            title: 'Wedding Ceremony',
             venueName: 'Templo de Santo Domingo',
             mapsUrl: 'https://maps.google.com/?q=Templo+de+Santo+Domingo+Oaxaca',
             statusLabel: 'ON TIME',
@@ -302,8 +302,8 @@ function createInitialDemoEvents(): Map<string, EventRecord> {
             id: 'tb-2',
             code: 'VA-1800',
             time: '18:00',
-            title: 'Cóctel de Bienvenida',
-            venueName: 'Jardín Etnobotánico',
+            title: 'Welcome Cocktail',
+            venueName: 'Ethnobotanical Garden',
             statusLabel: 'GATE OPEN',
             iconKey: 'cocktail',
           },
@@ -311,7 +311,7 @@ function createInitialDemoEvents(): Map<string, EventRecord> {
             id: 'tb-3',
             code: 'VA-1930',
             time: '19:30',
-            title: 'Banquete & Recepción',
+            title: 'Dinner & Reception',
             venueName: 'Quinta Real Oaxaca',
             statusLabel: 'BOARDING',
             iconKey: 'dinner',
@@ -320,31 +320,31 @@ function createInitialDemoEvents(): Map<string, EventRecord> {
         enableAddToCalendar: true,
       },
       rsvp: {
-        promptTitle: 'Online Check-in / Confirmación',
-        acceptLabel: 'Confirmar Check-in',
-        declineLabel: 'No podré viajar',
+        promptTitle: 'Online Check-in',
+        acceptLabel: 'Confirm Check-in',
+        declineLabel: 'Unable to Attend',
         allowDietaryNotes: true,
         allowIndividualGuestSelection: true,
-        generateQrPass: false,
+        generateQrPass: true,
       },
       gifts: {
-        introText: 'Tu presencia en Oaxaca es nuestro mejor regalo. Si deseas sumarte a nuestra luna de miel:',
+        introText: 'Your presence in Oaxaca is our greatest gift. If you wish to contribute to our honeymoon:',
         registries: [
           {
             id: 'g1',
-            label: 'Fondo de Luna de Miel (Regalar Millas)',
+            label: 'Honeymoon Fund (Gift Miles)',
             bankName: 'BBVA',
             bankClabe: '012180001234567890',
           },
         ],
       },
       music: {
-        promptText: '¿Qué canción no puede faltar en la pista?',
+        promptText: 'Which song should not miss our dance floor?',
         maxSuggestionsPerGuest: 2,
       },
       guestbook: {
-        promptText: 'Déjanos un mensaje en nuestra bitácora de viaje',
-        allowVoiceNotes: false,
+        promptText: 'Leave a note in our travel log',
+        allowVoiceNotes: true,
         requireModeration: true,
       },
       hotels: {
@@ -352,16 +352,16 @@ function createInitialDemoEvents(): Map<string, EventRecord> {
           {
             id: 'ht-1',
             name: 'Hotel Quinta Real Oaxaca',
-            promoCode: 'BODAVA2026',
-            distanceNote: 'A 3 minutos caminando de Santo Domingo',
+            promoCode: 'WEDDINGVA2026',
+            distanceNote: '3-minute walk from Santo Domingo',
           },
         ],
       },
     },
     webhooks: { enabled: false, secretHeaderName: 'x-invitapp-signature' },
     seo: {
-      ogTitle: 'Boda Valeria & Alejandro · Oaxaca 2026',
-      ogDescription: 'Boarding Pass de nuestra boda destino en Oaxaca.',
+      ogTitle: 'Valeria & Alejandro · Oaxaca 2026',
+      ogDescription: 'Boarding pass for our destination wedding in Oaxaca.',
     },
     createdAt: now,
     updatedAt: now,
@@ -379,11 +379,11 @@ function createInitialDemoGuests(): Map<string, GuestRecord> {
       id: 'gst-1',
       eventId: DEFAULT_DEMO_EVENT_ID,
       token: 'demo-martinez',
-      name: 'Familia Martínez',
+      name: 'Martinez Family',
       phone: '525512345678',
       maxPasses: 3,
       confirmedPasses: 0,
-      partyMembers: ['Carlos Martínez', 'Laura Gómez', 'Sofía Martínez'],
+      partyMembers: ['Carlos Martinez', 'Laura Gomez', 'Sofia Martinez'],
       attendingMembers: [],
       rsvpStatus: 'pending',
     },
@@ -391,14 +391,14 @@ function createInitialDemoGuests(): Map<string, GuestRecord> {
       id: 'gst-2',
       eventId: DEFAULT_DEMO_EVENT_ID,
       token: 'demo-vega',
-      name: 'Sofía Vega',
+      name: 'Sofia Vega',
       phone: '525598765432',
       maxPasses: 2,
       confirmedPasses: 2,
-      partyMembers: ['Sofía Vega', 'Diego Morales'],
-      attendingMembers: ['Sofía Vega', 'Diego Morales'],
+      partyMembers: ['Sofia Vega', 'Diego Morales'],
+      attendingMembers: ['Sofia Vega', 'Diego Morales'],
       rsvpStatus: 'confirmed',
-      dietaryNotes: 'Sin mariscos',
+      dietaryNotes: 'No shellfish',
       respondedAt: new Date().toISOString(),
     },
     {
@@ -417,7 +417,7 @@ function createInitialDemoGuests(): Map<string, GuestRecord> {
       id: 'gst-4',
       eventId: TRAVEL_DEMO_EVENT_ID,
       token: 'travel-martinez',
-      name: 'Familia Martínez',
+      name: 'Martinez Family',
       phone: '525512345678',
       maxPasses: 3,
       confirmedPasses: 0,
@@ -540,7 +540,7 @@ export async function createEventDraft(input: EventDraftInput): Promise<EventRec
   const store = getMemoryStore();
   for (const existing of store.events.values()) {
     if (existing.slug === parsed.slug) {
-      throw new Error(`Ya existe un evento con el slug "${parsed.slug}".`);
+      throw new Error(`An event with slug "${parsed.slug}" already exists.`);
     }
   }
 
@@ -609,7 +609,7 @@ export async function publishEvent(
 ): Promise<{ ok: true; event: EventRecord } | { ok: false; issues: Array<{ path: string; message: string }> }> {
   const existing = await getEventById(eventId);
   if (!existing) {
-    return { ok: false, issues: [{ path: 'id', message: 'Evento no encontrado.' }] };
+    return { ok: false, issues: [{ path: 'id', message: 'Event not found.' }] };
   }
 
   const validation = EventPublishSchema.safeParse(existing);
@@ -625,7 +625,7 @@ export async function publishEvent(
 
   const updated = await setEventStatus(eventId, 'active');
   if (!updated) {
-    return { ok: false, issues: [{ path: 'id', message: 'No se pudo publicar el evento.' }] };
+    return { ok: false, issues: [{ path: 'id', message: 'Could not publish event.' }] };
   }
   return { ok: true, event: updated };
 }
@@ -859,16 +859,16 @@ export async function checkInGuestByQr(
 > {
   const verified = verifyGuestQrToken(qrToken);
   if (!verified) {
-    return { ok: false, status: 400, error: 'Código QR inválido o manipulado.' };
+    return { ok: false, status: 400, error: 'Invalid or tampered QR code.' };
   }
 
   const guest = await findGuestByToken(verified.eventId, verified.guestToken);
   if (!guest) {
-    return { ok: false, status: 404, error: 'Invitado no encontrado para este pase QR.' };
+    return { ok: false, status: 404, error: 'Guest not found for this QR pass.' };
   }
 
   if (guest.rsvpStatus !== 'confirmed') {
-    return { ok: false, status: 409, error: 'El invitado no tiene una confirmación activa.' };
+    return { ok: false, status: 409, error: 'Guest does not have an active RSVP confirmation.' };
   }
 
   if (guest.checkedInAt) {
@@ -876,7 +876,7 @@ export async function checkInGuestByQr(
       ok: false,
       status: 409,
       alreadyCheckedIn: true,
-      error: `Este pase ya fue escaneado previamente (${guest.name}).`,
+      error: `This pass has already been scanned (${guest.name}).`,
     };
   }
 
@@ -926,10 +926,10 @@ export function computeEventMetrics(guests: readonly GuestRecord[]): EventMetric
 }
 
 /**
- * Resuelve una invitación pública aplicando la matriz de visibilidad v3.1:
- * - archived: NUNCA público (null → 404).
- * - draft: solo visible si hasAdminSession === true (sin sesión → null → 404).
- * - ?preview=1 y &eventDay=1: solo surten efecto si hasAdminSession === true.
+ * Resolves a public invitation enforcing the visibility matrix:
+ * - archived: NEVER public (null -> 404).
+ * - draft: visible only when hasAdminSession === true (otherwise null -> 404).
+ * - ?preview=1 and &eventDay=1: only take effect when hasAdminSession === true.
  */
 export async function resolvePublicInvitation(
   slug: string,

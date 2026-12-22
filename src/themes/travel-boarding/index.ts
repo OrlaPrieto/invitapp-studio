@@ -18,6 +18,6 @@ export const travelBoardingTheme: ThemePlugin = {
     itinerary: TravelItineraryBlock,
     rsvp: TravelRsvpBlock,
     gifts: TravelGiftsBlock,
-    // countdown, music, guestbook y hotels usan fallback automático de src/themes/_base/blocks/
+    // countdown, music, guestbook, and hotels automatically fall back to src/themes/_base/blocks/
   },
 };

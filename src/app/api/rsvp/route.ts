@@ -12,7 +12,7 @@ export async function POST(request: Request) {
   try {
     body = (await request.json()) as Partial<RsvpSubmissionInput>;
   } catch {
-    return NextResponse.json({ error: 'JSON inválido.' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid JSON body.' }, { status: 400 });
   }
 
   const ip = getClientIp(request.headers);
@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   );
   if (!limit.allowed) {
     return NextResponse.json(
-      { error: 'Demasiadas solicitudes de confirmación. Intenta en unos minutos.' },
+      { error: 'Too many RSVP requests. Please try again in a few minutes.' },
       { status: 429 }
     );
   }

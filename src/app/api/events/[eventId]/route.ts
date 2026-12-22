@@ -18,7 +18,7 @@ export async function GET(_request: Request, context: RouteContext) {
   const { eventId } = await context.params;
   const event = await getEventById(eventId);
   if (!event) {
-    return NextResponse.json({ error: 'Evento no encontrado.' }, { status: 404 });
+    return NextResponse.json({ error: 'Event not found.' }, { status: 404 });
   }
   return NextResponse.json({ event });
 }
@@ -32,20 +32,20 @@ export async function PATCH(request: Request, context: RouteContext) {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: 'JSON inválido.' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid JSON body.' }, { status: 400 });
   }
 
   const parsed = EventDraftSchema.partial().safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: 'Datos inválidos.', issues: parsed.error.issues },
+      { error: 'Invalid payload.', issues: parsed.error.issues },
       { status: 400 }
     );
   }
 
   const updated = await updateEventDraft(eventId, parsed.data);
   if (!updated) {
-    return NextResponse.json({ error: 'Evento no encontrado.' }, { status: 404 });
+    return NextResponse.json({ error: 'Event not found.' }, { status: 404 });
   }
   return NextResponse.json({ event: updated });
 }
@@ -57,7 +57,7 @@ export async function DELETE(_request: Request, context: RouteContext) {
   const { eventId } = await context.params;
   const deleted = await deleteEvent(eventId);
   if (!deleted) {
-    return NextResponse.json({ error: 'Evento no encontrado.' }, { status: 404 });
+    return NextResponse.json({ error: 'Event not found.' }, { status: 404 });
   }
   return NextResponse.json({ ok: true });
 }

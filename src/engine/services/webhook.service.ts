@@ -64,7 +64,7 @@ export async function dispatchSignedWebhook(params: {
   } catch (err) {
     return {
       delivered: false,
-      error: err instanceof Error ? err.message : 'Error al enviar webhook',
+      error: err instanceof Error ? err.message : 'Failed to deliver webhook',
     };
   } finally {
     clearTimeout(timer);

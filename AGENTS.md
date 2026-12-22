@@ -1,36 +1,39 @@
 # AGENTS.md — InvitApp Studio (Headless Engine + Theme Plugins)
 
-## 1. Flujo de Trabajo Obligatorio
-Toda tarea no trivial en este repositorio debe seguir estrictamente este ciclo:
-1. **Explorar:** Leer archivos relevantes, contratos (`src/engine/schemas/block-keys.ts`, `src/themes/types.ts`, `src/engine/schemas/event.schema.ts`) y reglas en `.agents/rules/`.
-2. **Planear:** Proponer los cambios exactos, archivos afectados y estrategia de pruebas.
-3. **Esperar aprobación:** Detenerse y pedir confirmación antes de modificar código estructural o añadir dependencias.
-4. **Ejecutar:** Implementar cambios mínimos, estrictamente tipados y respetando la frontera `src/engine/` vs. `src/themes/`.
-5. **Verificar:** Ejecutar y reportar resultados reales de:
+## 1. Mandatory Workflow
+Every non-trivial task in this repository must strictly follow this cycle:
+1. **Explore:** Read relevant files, contracts (`src/engine/schemas/block-keys.ts`, `src/themes/types.ts`, `src/engine/schemas/event.schema.ts`), and rules in `.agents/rules/`.
+2. **Plan:** Propose exact changes, affected files, and testing strategy.
+3. **Wait for Approval:** Stop and ask for confirmation before modifying core architecture or adding dependencies.
+4. **Execute:** Implement minimal, strictly typed changes respecting the `src/engine/` vs. `src/themes/` boundary.
+5. **Verify:** Run and report actual results of:
+   - `npm run typecheck`
    - `npm run lint`
-   - `npx tsc --noEmit`
-   - `npm run test` (Vitest + contratos de temas)
-   - `npm run build && npm run verify:bundles` (separación JS/CSS por marcadores únicos)
-   - `npm run test:e2e` (Playwright en viewport móvil `390x844`)
-6. **Registrar en Git:** Realizar commits claros y atómicos tras cada cambio importante o hito verificado (y hacer `push` cuando exista remoto configurado).
+   - `npm run test` (Vitest + theme contracts)
+   - `npm run build && npm run verify:bundles` (JS/CSS separation via unique markers)
+   - `npm run test:e2e` (Playwright on mobile viewport `390x844`)
+6. **Commit to Git:** Create clear, atomic English commits after every verified milestone and push when a remote is configured.
 
-## 2. Invariantes Arquitectónicos (No Negociables)
-- **Single-admin:** Existe un único administrador configurado por variables de entorno (`ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, `AUTH_SESSION_SECRET`). No introducir tablas de usuarios, registro público ni roles multi-tenant.
-- **Grafo acíclico (`themes → engine`):** `src/engine/schemas/*` nunca importa desde `src/themes/*`. `BLOCK_KEYS`, `BlockKey` y `AVAILABLE_BLOCK_KEYS` viven en `src/engine/schemas/block-keys.ts`.
-- **Aislamiento estricto:** `src/themes/**` es 100% presentacional. Nunca importa `mongoose`, `src/engine/db/**`, `src/engine/services/**` ni llama a `fetch()`. Toda interacción ocurre vía `runtime.actions`.
-- **Proyección pública estricta:** El navegador del invitado y `GET /api/invitations/[slug]` reciben únicamente `EventPublicView` (sin `webhooks`, sin datos internos y **sin datos de bloques apagados**).
-- **Visibilidad y seguridad (Next.js 16):** `src/proxy.ts` + `requireAdminSession()` protegen `/admin/*` (salvo `/admin/login`), **todos** los métodos (`GET`, `POST`, `PATCH`, `DELETE`) de `/api/events/*` y `/api/qr/verify`. `?preview=1` (incluyendo `&eventDay=1`) y eventos en `draft` solo son visibles con sesión de admin; `archived` nunca es público (`404`).
-- **Rate limiting y moderación:** Todo endpoint público (`login`, `rsvp`, `songs`, `guestbook`, `upload/sign`) aplica rate limiting. Las firmas en `guestbook` nacen pendientes de moderación por defecto (`requireModeration: true`).
-- **Borradores vs. Publicación:** `EventDraftSchema` acepta textos vacíos, listas vacías y datos anidados incompletos; `EventPublishSchema` valida estrictamente solo los bloques activos al publicar.
-- **Subidas directas:** Ningún archivo binario pasa por el servidor Next.js; se firma en `/api/upload/sign` y se sube directo a Cloudinary o Cloudflare R2.
-- **Lazy loading y marcadores de bundle:** `src/themes/registry.ts` importa solo `manifest` de forma síncrona (sin CSS ni marcadores) y carga cada tema con `() => import(...)`. Cada tema incluye `INVITAPP_JS_MARKER::<id>` en `index.ts`/`Layout.tsx` y `--theme-css-marker: "INVITAPP_CSS_MARKER::<id>"` en `tokens.css`.
-- **TypeScript estricto y estética curada:** Cero `any`, cero `@ts-ignore` sin justificación, mobile-first real (`390x844`), prohibido el look genérico de plantilla de IA.
+## 2. Language Standard (Mandatory)
+- **English only:** All source code, comments, UI copy, error messages, documentation, rules, skills, tests, and Git commit messages MUST always be written in English.
 
-## 3. Reglas y Skills del Repositorio
-- Reglas:
+## 3. Architectural Invariants (Non-Negotiable)
+- **Single-admin:** One administrator configured via environment variables (`ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, `AUTH_SESSION_SECRET`). Do not introduce user tables, public registration, or multi-tenant roles.
+- **Acyclic dependency graph (`themes → engine`):** `src/engine/schemas/*` must never import from `src/themes/*`. `BLOCK_KEYS`, `BlockKey`, and `AVAILABLE_BLOCK_KEYS` live in `src/engine/schemas/block-keys.ts`.
+- **Strict isolation:** `src/themes/**` is 100% presentational. Never import `mongoose`, `src/engine/db/**`, `src/engine/services/**`, or call `fetch()`. All interactions go through `runtime.actions`.
+- **Strict public projection:** The guest browser and `GET /api/invitations/[slug]` receive exclusively `EventPublicView` (no `webhooks`, no internal fields, and **no data for disabled blocks**).
+- **Visibility & security (Next.js 16):** `src/proxy.ts` + `requireAdminSession()` protect `/admin/*` (except `/admin/login`), **all** HTTP methods (`GET`, `POST`, `PATCH`, `DELETE`) of `/api/events/*`, and `/api/qr/verify`. `?preview=1` (including `&eventDay=1`) and `draft` events are only visible with an admin session; `archived` events are never public (`404`).
+- **Rate limiting & moderation:** All public endpoints (`login`, `rsvp`, `songs`, `guestbook`, `upload/sign`) enforce rate limiting. Guestbook entries default to pending moderation (`requireModeration: true`).
+- **Drafts vs. Publishing:** `EventDraftSchema` allows empty strings, empty arrays, and incomplete nested items; `EventPublishSchema` strictly validates only active blocks when publishing.
+- **Direct uploads:** Binary files never pass through Next.js Route Handlers; sign via `/api/upload/sign` and upload directly to Cloudinary or Cloudflare R2.
+- **Lazy loading & bundle markers:** `src/themes/registry.ts` imports only `manifest` synchronously (no CSS or markers) and lazy-loads each theme via `() => import(...)`. Every theme includes `INVITAPP_JS_MARKER::<id>` in `index.ts`/`Layout.tsx` and `--theme-css-marker: "INVITAPP_CSS_MARKER::<id>"` in `tokens.css`.
+- **Strict TypeScript & curated aesthetics:** Zero `any`, mobile-first (`390x844`), no generic AI template look.
+
+## 4. Repository Rules & Skills
+- Rules:
   - `.agents/rules/architecture.md`
   - `.agents/rules/ui-ux.md`
   - `.agents/rules/testing.md`
 - Skills:
-  - Crear tema nuevo: `.agents/skills/create-theme-skin/SKILL.md`
-  - Añadir bloque funcional nuevo: `.agents/skills/create-event-block/SKILL.md`
+  - Create a new theme: `.agents/skills/create-theme-skin/SKILL.md`
+  - Add a new event block: `.agents/skills/create-event-block/SKILL.md`

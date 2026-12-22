@@ -13,7 +13,7 @@ export const BLOCK_KEYS = [
 export type BlockKey = (typeof BLOCK_KEYS)[number];
 
 /**
- * Fase 2 habilita los 9 bloques completos en el Panel Admin y en publicación.
+ * All 9 blocks enabled for activation in the Admin Panel and publishing.
  */
 export const AVAILABLE_BLOCK_KEYS = BLOCK_KEYS;
 

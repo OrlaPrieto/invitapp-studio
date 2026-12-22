@@ -6,7 +6,7 @@ export function buildOpenGraphMetadata(event: EventPublicView, guestName?: strin
   const baseDescription =
     event.seo.ogDescription ||
     event.blockData.hero?.subheadline ||
-    `Invitación digital para ${event.title}`;
+    `Digital invitation for ${event.title}`;
   const description = guestName
     ? `${guestName}, ${baseDescription}`
     : baseDescription;

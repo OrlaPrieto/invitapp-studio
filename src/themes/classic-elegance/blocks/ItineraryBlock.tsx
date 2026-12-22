@@ -19,7 +19,7 @@ export function ClassicItineraryBlock({ title, data, runtime }: BlockPropsMap['i
         className="text-center text-[11px] font-medium uppercase tracking-[0.26em]"
         style={{ color: 'var(--accent)' }}
       >
-        Programa
+        Schedule
       </p>
       <h2
         className="mt-2 text-center text-3xl font-normal"
@@ -68,7 +68,7 @@ export function ClassicItineraryBlock({ title, data, runtime }: BlockPropsMap['i
                 }}
               >
                 <MapPin className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-                Ver ubicación en Maps
+                View on Maps
               </a>
             )}
           </li>
@@ -86,7 +86,7 @@ export function ClassicItineraryBlock({ title, data, runtime }: BlockPropsMap['i
           }}
         >
           <CalendarPlus className="h-4 w-4" />
-          Añadir al calendario
+          Add to Calendar
         </button>
       )}
     </section>

@@ -19,13 +19,13 @@ export async function POST(request: Request) {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: 'JSON inválido.' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid JSON body.' }, { status: 400 });
   }
 
   const parsed = EventDraftSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: 'Datos de borrador inválidos.', issues: parsed.error.issues },
+      { error: 'Invalid draft payload.', issues: parsed.error.issues },
       { status: 400 }
     );
   }
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ event }, { status: 201 });
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'No se pudo crear el evento.' },
+      { error: err instanceof Error ? err.message : 'Could not create event.' },
       { status: 409 }
     );
   }

@@ -20,14 +20,14 @@ export const UploadSignRequestSchema = z
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ['mimeType'],
-          message: 'Tipo de imagen no permitido. Usa JPEG, PNG o WebP.',
+          message: 'Unsupported image type. Use JPEG, PNG, or WebP.',
         });
       }
       if (val.bytes > MAX_IMAGE_BYTES) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ['bytes'],
-          message: 'La imagen excede el límite de 5 MB.',
+          message: 'Image exceeds the 5 MB limit.',
         });
       }
     } else {
@@ -35,14 +35,14 @@ export const UploadSignRequestSchema = z
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ['mimeType'],
-          message: 'Tipo de audio no permitido. Usa MP3, WebM, MP4 u OGG.',
+          message: 'Unsupported audio type. Use MP3, WebM, MP4, or OGG.',
         });
       }
       if (val.bytes > MAX_AUDIO_BYTES) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ['bytes'],
-          message: 'El audio excede el límite de 10 MB.',
+          message: 'Audio exceeds the 10 MB limit.',
         });
       }
     }

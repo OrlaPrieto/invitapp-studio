@@ -35,7 +35,7 @@ export function ClassicEleganceLayout({
             className="text-[11px] font-semibold uppercase tracking-[0.22em]"
             style={{ color: 'var(--accent)' }}
           >
-            Hoy es el Gran Día
+            Today Is the Big Day
           </p>
           <div className="mt-1.5 flex flex-wrap items-center justify-center gap-3 text-xs">
             {firstVenue?.time && (
@@ -46,7 +46,7 @@ export function ClassicEleganceLayout({
             )}
             {runtime.guest?.tableName && (
               <span className="rounded-full border px-2.5 py-0.5 font-medium" style={{ borderColor: 'var(--accent)', color: 'var(--accent)' }}>
-                Mesa: {runtime.guest.tableName}
+                Table: {runtime.guest.tableName}
               </span>
             )}
             {firstVenue?.mapsUrl && (
@@ -58,13 +58,13 @@ export function ClassicEleganceLayout({
                 style={{ color: 'var(--accent)' }}
               >
                 <MapPin className="h-3.5 w-3.5" />
-                Cómo llegar
+                Directions
               </a>
             )}
           </div>
           {runtime.guest?.qrCodeToken && (
             <p className="mt-2 font-mono text-[10px] tracking-wider" style={{ color: 'var(--text-muted)' }}>
-              PASE QR: {runtime.guest.qrCodeToken}
+              QR PASS: {runtime.guest.qrCodeToken}
             </p>
           )}
         </aside>
@@ -74,7 +74,7 @@ export function ClassicEleganceLayout({
         <button
           type="button"
           onClick={runtime.audio.toggle}
-          aria-label={runtime.audio.isPlaying ? 'Pausar música' : 'Reproducir música'}
+          aria-label={runtime.audio.isPlaying ? 'Pause music' : 'Play music'}
           className="fixed right-4 bottom-5 z-30 flex h-11 w-11 items-center justify-center rounded-full border shadow-sm backdrop-blur"
           style={{
             backgroundColor: 'var(--surface)',

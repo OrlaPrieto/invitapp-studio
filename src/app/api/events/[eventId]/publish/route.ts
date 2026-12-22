@@ -14,7 +14,7 @@ export async function POST(_request: Request, context: RouteContext) {
   const result = await publishEvent(eventId);
   if (!result.ok) {
     return NextResponse.json(
-      { error: 'El evento tiene bloques activos incompletos.', issues: result.issues },
+      { error: 'Event has incomplete active blocks.', issues: result.issues },
       { status: 422 }
     );
   }

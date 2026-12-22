@@ -45,7 +45,7 @@ export function BaseItineraryBlock({ title, data, runtime }: BlockPropsMap['itin
                 className="mt-3 inline-flex min-h-11 items-center text-xs font-medium underline"
                 style={{ color: 'var(--accent)' }}
               >
-                Ver ubicación en Maps
+                View on Maps
               </a>
             )}
           </li>
@@ -58,7 +58,7 @@ export function BaseItineraryBlock({ title, data, runtime }: BlockPropsMap['itin
           className="mt-5 flex min-h-11 w-full items-center justify-center rounded-full border text-sm font-medium"
           style={{ borderColor: 'var(--border)', color: 'var(--text-primary)' }}
         >
-          Añadir al calendario (.ics)
+          Add to Calendar (.ics)
         </button>
       )}
     </section>

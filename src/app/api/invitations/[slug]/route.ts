@@ -9,7 +9,7 @@ interface RouteContext {
 export async function GET(request: Request, context: RouteContext) {
   const { slug } = await context.params;
   const url = new URL(request.url);
-  const guestToken = url.searchParams.get('invitado');
+  const guestToken = url.searchParams.get('guest') ?? url.searchParams.get('invitado');
   const previewRequested = url.searchParams.get('preview') === '1';
   const eventDayRequested = url.searchParams.get('eventDay') === '1';
 
@@ -22,7 +22,7 @@ export async function GET(request: Request, context: RouteContext) {
   });
 
   if (!resolved) {
-    return NextResponse.json({ error: 'Invitación no encontrada.' }, { status: 404 });
+    return NextResponse.json({ error: 'Invitation not found.' }, { status: 404 });
   }
 
   return NextResponse.json(resolved);

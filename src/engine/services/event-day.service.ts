@@ -1,6 +1,6 @@
 export interface EventDayOptions {
   now?: Date;
-  /** Solo true si existe sesión de admin válida + ?preview=1&eventDay=1 */
+  /** Only true when a valid admin session passes ?preview=1&eventDay=1 */
   previewEventDayOverride?: boolean;
 }
 

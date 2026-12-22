@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { EventDraftSchema, EventPublishSchema } from '@/engine/schemas/event.schema';
 
-describe('EventDraftSchema vs EventPublishSchema (Punto 2 y Punto 5)', () => {
-  it('permite guardar borradores con textos vacíos, listas vacías y datos anidados a medias', () => {
+describe('EventDraftSchema vs EventPublishSchema', () => {
+  it('allows saving incomplete drafts with empty strings, empty arrays, and partial nested items', () => {
     const incompleteDraft = {
-      slug: 'xv-camila-2026',
+      slug: 'camila-sweet-15-2026',
       eventType: 'quinceanera' as const,
       status: 'draft' as const,
       title: '',
@@ -18,7 +18,7 @@ describe('EventDraftSchema vs EventPublishSchema (Punto 2 y Punto 5)', () => {
         hero: { headline: '', coverImageUrl: '' },
         itinerary: {
           items: [
-            { title: 'Misa' }, // falta id, time, venueName
+            { title: 'Ceremony' }, // missing id, time, venueName
           ],
           primaryMapsUrl: '',
         },
@@ -30,12 +30,12 @@ describe('EventDraftSchema vs EventPublishSchema (Punto 2 y Punto 5)', () => {
     expect(result.success).toBe(true);
   });
 
-  it('rechaza publicar cuando un bloque activo tiene datos incompletos', () => {
+  it('rejects publishing when an active block has incomplete data', () => {
     const incompleteActive = {
-      slug: 'boda-incompleta',
+      slug: 'incomplete-wedding',
       eventType: 'wedding' as const,
       status: 'draft' as const,
-      title: 'Boda Ana & Luis',
+      title: 'Ana & Luis Wedding',
       eventDate: '2026-11-20T18:00:00.000Z',
       honorees: [{ id: 'h1', name: 'Ana' }],
       blocksOrder: [
@@ -45,7 +45,7 @@ describe('EventDraftSchema vs EventPublishSchema (Punto 2 y Punto 5)', () => {
       blockData: {
         hero: { headline: 'Ana & Luis' },
         itinerary: {
-          items: [], // vacío: inválido al publicar si itinerary está activo
+          items: [], // empty: invalid when itinerary is active
         },
       },
     };
@@ -59,12 +59,12 @@ describe('EventDraftSchema vs EventPublishSchema (Punto 2 y Punto 5)', () => {
     }
   });
 
-  it('permite publicar si el bloque incompleto está apagado (enabled: false)', () => {
+  it('allows publishing when an incomplete block is disabled (enabled: false)', () => {
     const publishable = {
-      slug: 'boda-valida',
+      slug: 'valid-wedding',
       eventType: 'wedding' as const,
       status: 'draft' as const,
-      title: 'Boda Ana & Luis',
+      title: 'Ana & Luis Wedding',
       eventDate: '2026-11-20T18:00:00.000Z',
       honorees: [{ id: 'h1', name: 'Ana' }],
       blocksOrder: [
@@ -74,7 +74,7 @@ describe('EventDraftSchema vs EventPublishSchema (Punto 2 y Punto 5)', () => {
       blockData: {
         hero: { headline: 'Ana & Luis' },
         itinerary: {
-          items: [], // apagado: no debe bloquear publicación
+          items: [], // disabled: must not block publishing
         },
       },
     };
@@ -83,12 +83,12 @@ describe('EventDraftSchema vs EventPublishSchema (Punto 2 y Punto 5)', () => {
     expect(result.success).toBe(true);
   });
 
-  it('permite publicar bloques de Fase 2 (gifts, guestbook) y activa moderación de firmas por defecto', () => {
-    const withPhase2Block = {
-      slug: 'boda-fase-2',
+  it('allows publishing social blocks (gifts, guestbook) and enables moderation by default', () => {
+    const withSocialBlocks = {
+      slug: 'wedding-social-blocks',
       eventType: 'wedding' as const,
       status: 'draft' as const,
-      title: 'Boda Ana & Luis',
+      title: 'Ana & Luis Wedding',
       eventDate: '2026-11-20T18:00:00.000Z',
       honorees: [{ id: 'h1', name: 'Ana' }],
       blocksOrder: [
@@ -99,11 +99,11 @@ describe('EventDraftSchema vs EventPublishSchema (Punto 2 y Punto 5)', () => {
       blockData: {
         hero: { headline: 'Ana & Luis' },
         gifts: { registries: [] },
-        guestbook: { promptText: 'Déjanos un deseo' },
+        guestbook: { promptText: 'Leave us a wish' },
       },
     };
 
-    const result = EventPublishSchema.safeParse(withPhase2Block);
+    const result = EventPublishSchema.safeParse(withSocialBlocks);
     expect(result.success).toBe(true);
     if (result.success) {
       expect(result.data.blockData.guestbook?.requireModeration).toBe(true);

@@ -37,13 +37,13 @@ export function EventsListClient({ initialEvents }: { initialEvents: EventRecord
       });
       const data = (await res.json()) as { event?: EventRecord; error?: string };
       if (!res.ok || !data.event) {
-        setError(data.error ?? 'No se pudo crear el borrador.');
+        setError(data.error ?? 'Could not create draft.');
         return;
       }
       setEvents((prev) => [data.event as EventRecord, ...prev]);
       router.push(`/admin/${data.event.id}`);
     } catch {
-      setError('Error de red al crear el evento.');
+      setError('Network error while creating event.');
     } finally {
       setCreating(false);
     }
@@ -53,9 +53,9 @@ export function EventsListClient({ initialEvents }: { initialEvents: EventRecord
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900">Proyectos</h1>
+          <h1 className="text-2xl font-semibold text-slate-900">Projects</h1>
           <p className="mt-1 text-sm text-slate-500">
-            Administra tus invitaciones de Bodas y XV Años. Puedes guardar borradores incompletos y publicarlos cuando estén listos.
+            Manage your Wedding and Sweet 15 invitations. Save incomplete drafts anytime and publish when ready.
           </p>
         </div>
       </div>
@@ -66,7 +66,7 @@ export function EventsListClient({ initialEvents }: { initialEvents: EventRecord
       >
         <input
           type="text"
-          placeholder="Título (ej. XV Años Camila)"
+          placeholder="Title (e.g. Camila Sweet 15)"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           className="min-h-11 rounded-lg border border-slate-300 px-3 text-sm"
@@ -74,7 +74,7 @@ export function EventsListClient({ initialEvents }: { initialEvents: EventRecord
         <input
           type="text"
           required
-          placeholder="slug-del-evento"
+          placeholder="event-slug"
           value={slug}
           onChange={(e) => setSlug(e.target.value)}
           className="min-h-11 rounded-lg border border-slate-300 px-3 text-sm"
@@ -84,8 +84,8 @@ export function EventsListClient({ initialEvents }: { initialEvents: EventRecord
           onChange={(e) => setEventType(e.target.value as 'wedding' | 'quinceanera')}
           className="min-h-11 rounded-lg border border-slate-300 px-3 text-sm"
         >
-          <option value="wedding">Boda</option>
-          <option value="quinceanera">XV Años</option>
+          <option value="wedding">Wedding</option>
+          <option value="quinceanera">Sweet 15 / Quinceanera</option>
         </select>
         <button
           type="submit"
@@ -93,7 +93,7 @@ export function EventsListClient({ initialEvents }: { initialEvents: EventRecord
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
         >
           <Plus className="h-4 w-4" />
-          {creating ? 'Creando...' : 'Nuevo borrador'}
+          {creating ? 'Creating...' : 'New Draft'}
         </button>
         {error && <p className="text-xs text-red-600 sm:col-span-4">{error}</p>}
       </form>
@@ -107,7 +107,7 @@ export function EventsListClient({ initialEvents }: { initialEvents: EventRecord
             <div>
               <div className="flex items-center justify-between gap-2">
                 <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium uppercase text-slate-600">
-                  {event.eventType === 'quinceanera' ? 'XV Años' : 'Boda'}
+                  {event.eventType === 'quinceanera' ? 'Sweet 15' : 'Wedding'}
                 </span>
                 <span
                   className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase ${
@@ -122,9 +122,11 @@ export function EventsListClient({ initialEvents }: { initialEvents: EventRecord
                 </span>
               </div>
               <h2 className="mt-3 text-lg font-semibold text-slate-900">
-                {event.title || '(Borrador sin título)'}
+                {event.title || '(Untitled Draft)'}
               </h2>
-              <p className="mt-0.5 text-xs text-slate-500">/{event.slug} · Tema: {event.theme.themeId}</p>
+              <p className="mt-0.5 text-xs text-slate-500">
+                /{event.slug} · Theme: {event.theme.themeId}
+              </p>
             </div>
 
             <div className="mt-5 flex items-center gap-2">
@@ -132,13 +134,13 @@ export function EventsListClient({ initialEvents }: { initialEvents: EventRecord
                 href={`/admin/${event.id}`}
                 className="inline-flex min-h-10 flex-1 items-center justify-center rounded-lg bg-slate-900 px-4 text-xs font-medium text-white hover:bg-slate-800"
               >
-                Abrir estudio
+                Open Studio
               </Link>
               <Link
                 href={`/admin/${event.id}/guests`}
                 className="inline-flex min-h-10 items-center justify-center rounded-lg border border-slate-300 px-3 text-xs font-medium text-slate-700 hover:bg-slate-50"
               >
-                Invitados
+                Guests
               </Link>
               {event.status !== 'archived' && (
                 <a
@@ -146,7 +148,7 @@ export function EventsListClient({ initialEvents }: { initialEvents: EventRecord
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex min-h-10 items-center justify-center rounded-lg border border-slate-300 px-3 text-xs text-slate-700 hover:bg-slate-50"
-                  aria-label="Ver vista previa"
+                  aria-label="Open preview"
                 >
                   <ExternalLink className="h-3.5 w-3.5" />
                 </a>

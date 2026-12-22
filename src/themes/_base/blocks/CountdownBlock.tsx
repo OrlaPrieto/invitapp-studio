@@ -5,10 +5,10 @@ import type { BlockPropsMap } from '@/themes/types';
 export function BaseCountdownBlock({ title, data, runtime }: BlockPropsMap['countdown']) {
   const { countdown } = runtime;
   const cells = [
-    { label: 'Días', value: countdown.days },
-    { label: 'Horas', value: countdown.hours },
+    { label: 'Days', value: countdown.days },
+    { label: 'Hours', value: countdown.hours },
     { label: 'Min', value: countdown.minutes },
-    { label: 'Seg', value: countdown.seconds },
+    { label: 'Sec', value: countdown.seconds },
   ];
 
   return (
@@ -22,7 +22,7 @@ export function BaseCountdownBlock({ title, data, runtime }: BlockPropsMap['coun
       </p>
       {countdown.isFinished ? (
         <p className="mt-3 text-xl" style={{ fontFamily: 'var(--font-display)', color: 'var(--accent)' }}>
-          {data.finishedMessage || '¡Hoy es el gran día!'}
+          {data.finishedMessage || 'Today is the big day!'}
         </p>
       ) : (
         <div className="mt-4 grid grid-cols-4 gap-2">

@@ -19,7 +19,7 @@ export function BaseLayout({ manifest, bundleMarker, runtime, children }: ThemeL
           className="px-4 py-2.5 text-center text-xs font-medium tracking-wider uppercase"
           style={{ backgroundColor: 'var(--accent)', color: '#ffffff' }}
         >
-          Modo Día del Evento · Bienvenidos
+          Event Day Mode · Welcome
         </div>
       )}
       <main className="mx-auto w-full max-w-md px-5 py-8">{children}</main>

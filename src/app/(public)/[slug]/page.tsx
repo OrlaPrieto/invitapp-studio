@@ -9,6 +9,7 @@ import { listApprovedGuestbookEntries } from '@/engine/services/social.service';
 interface PageProps {
   params: Promise<{ slug: string }>;
   searchParams: Promise<{
+    guest?: string;
     invitado?: string;
     preview?: string;
     eventDay?: string;
@@ -21,14 +22,14 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
   const adminSession = await getAdminSession();
 
   const resolved = await resolvePublicInvitation(slug, {
-    guestToken: query.invitado ?? null,
+    guestToken: query.guest ?? query.invitado ?? null,
     hasAdminSession: Boolean(adminSession),
     previewRequested: query.preview === '1',
     eventDayRequested: query.eventDay === '1',
   });
 
   if (!resolved) {
-    return { title: 'Invitación no encontrada' };
+    return { title: 'Invitation Not Found' };
   }
 
   return buildOpenGraphMetadata(resolved.event, resolved.guest?.name);
@@ -40,7 +41,7 @@ export default async function PublicInvitationPage({ params, searchParams }: Pag
   const adminSession = await getAdminSession();
 
   const resolved = await resolvePublicInvitation(slug, {
-    guestToken: query.invitado ?? null,
+    guestToken: query.guest ?? query.invitado ?? null,
     hasAdminSession: Boolean(adminSession),
     previewRequested: query.preview === '1',
     eventDayRequested: query.eventDay === '1',

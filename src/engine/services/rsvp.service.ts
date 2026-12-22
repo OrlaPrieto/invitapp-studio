@@ -21,24 +21,24 @@ export async function processRsvpSubmission(rawInput: RsvpSubmissionInput): Prom
     return {
       ok: false,
       status: 400,
-      error: parsed.error.issues[0]?.message ?? 'Datos de RSVP inválidos.',
+      error: parsed.error.issues[0]?.message ?? 'Invalid RSVP payload.',
     };
   }
 
   const input = parsed.data;
   const event = await getEventBySlug(input.slug);
   if (!event || event.status !== 'active') {
-    return { ok: false, status: 404, error: 'Evento no disponible para confirmación.' };
+    return { ok: false, status: 404, error: 'Event is not available for RSVP.' };
   }
 
   const rsvpEnabled = event.blocksOrder.some((b) => b.key === 'rsvp' && b.enabled);
   if (!rsvpEnabled) {
-    return { ok: false, status: 400, error: 'La confirmación RSVP está deshabilitada para este evento.' };
+    return { ok: false, status: 400, error: 'RSVP is disabled for this event.' };
   }
 
   const guest = await findGuestByToken(event.id, input.guestToken);
   if (!guest) {
-    return { ok: false, status: 404, error: 'Invitado no encontrado.' };
+    return { ok: false, status: 404, error: 'Guest not found.' };
   }
 
   const confirmedPasses = input.status === 'declined' ? 0 : input.confirmedPasses;
@@ -46,7 +46,7 @@ export async function processRsvpSubmission(rawInput: RsvpSubmissionInput): Prom
     return {
       ok: false,
       status: 400,
-      error: `Solo tienes ${guest.maxPasses} pase(s) asignado(s).`,
+      error: `You only have ${guest.maxPasses} assigned pass(es).`,
     };
   }
 

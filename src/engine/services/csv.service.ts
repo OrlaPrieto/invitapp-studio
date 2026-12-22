@@ -8,20 +8,24 @@ function escapeCsvCell(value: string | number | undefined): string {
   return str;
 }
 
-export function exportGuestsToCsv(guests: readonly GuestRecord[], baseUrl: string, eventSlug: string): string {
+export function exportGuestsToCsv(
+  guests: readonly GuestRecord[],
+  baseUrl: string,
+  eventSlug: string
+): string {
   const headers = [
-    'Invitado',
-    'Teléfono',
-    'Estatus RSVP',
-    'Pases Asignados',
-    'Pases Confirmados',
-    'Asistentes',
-    'Restricciones Alimentarias',
-    'Enlace Invitación',
+    'Guest',
+    'Phone',
+    'RSVP Status',
+    'Assigned Passes',
+    'Confirmed Passes',
+    'Attending Members',
+    'Dietary Notes',
+    'Invitation Link',
   ];
 
   const rows = guests.map((guest) => {
-    const inviteUrl = `${baseUrl.replace(/\/$/, '')}/${eventSlug}?invitado=${encodeURIComponent(guest.token)}`;
+    const inviteUrl = `${baseUrl.replace(/\/$/, '')}/${eventSlug}?guest=${encodeURIComponent(guest.token)}`;
     return [
       escapeCsvCell(guest.name),
       escapeCsvCell(guest.phone),
@@ -43,7 +47,7 @@ export function buildWhatsAppShareUrl(params: {
   eventTitle: string;
   inviteUrl: string;
 }): string {
-  const text = `Hola ${params.guestName}, te compartimos la invitación digital para ${params.eventTitle}: ${params.inviteUrl}`;
+  const text = `Hi ${params.guestName}, here is your digital invitation for ${params.eventTitle}: ${params.inviteUrl}`;
   const digits = params.phone?.replace(/[^\d]/g, '') ?? '';
   if (digits.length >= 10) {
     return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;

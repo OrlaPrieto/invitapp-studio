@@ -3,8 +3,8 @@ import { ADMIN_SESSION_COOKIE, verifyAdminSessionToken } from '@/engine/auth/ses
 
 /**
  * Next.js 16 proxy.ts:
- * - Protege /admin/* (excepto /admin/login).
- * - Protege TODOS los métodos (GET, POST, PATCH, DELETE) de /api/events/* y /api/qr/verify.
+ * - Protects /admin/* (except /admin/login).
+ * - Protects ALL HTTP methods (GET, POST, PATCH, DELETE) on /api/events/* and /api/qr/verify.
  */
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -28,7 +28,7 @@ export async function proxy(request: NextRequest) {
 
   if (!session) {
     if (isProtectedApi) {
-      return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
     const loginUrl = new URL('/admin/login', request.url);
     loginUrl.searchParams.set('next', pathname);

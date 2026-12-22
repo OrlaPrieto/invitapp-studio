@@ -64,10 +64,10 @@ export function GuestsManagerClient({
             className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Volver al dashboard
+            Back to dashboard
           </Link>
           <h1 className="mt-1 text-2xl font-semibold text-slate-900">
-            Lista de Invitados · {event.title}
+            Guest List · {event.title}
           </h1>
         </div>
         <a
@@ -75,7 +75,7 @@ export function GuestsManagerClient({
           className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-slate-900 px-4 text-xs font-medium text-white hover:bg-slate-800"
         >
           <Download className="h-3.5 w-3.5" />
-          Exportar CSV
+          Export CSV
         </a>
       </div>
 
@@ -86,14 +86,14 @@ export function GuestsManagerClient({
         <input
           type="text"
           required
-          placeholder="Nombre o Familia"
+          placeholder="Guest or Family Name"
           value={name}
           onChange={(e) => setName(e.target.value)}
           className="min-h-10 rounded-lg border border-slate-300 px-3 text-sm"
         />
         <input
           type="tel"
-          placeholder="WhatsApp (ej. 525512345678)"
+          placeholder="WhatsApp (e.g. 525512345678)"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
           className="min-h-10 rounded-lg border border-slate-300 px-3 text-sm"
@@ -108,7 +108,7 @@ export function GuestsManagerClient({
         />
         <input
           type="text"
-          placeholder="Integrantes (separados por coma)"
+          placeholder="Party members (comma-separated)"
           value={membersCsv}
           onChange={(e) => setMembersCsv(e.target.value)}
           className="min-h-10 rounded-lg border border-slate-300 px-3 text-sm"
@@ -119,7 +119,7 @@ export function GuestsManagerClient({
           className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 text-xs font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
         >
           <Plus className="h-4 w-4" />
-          Agregar
+          Add Guest
         </button>
       </form>
 
@@ -127,15 +127,15 @@ export function GuestsManagerClient({
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
-              <th className="px-4 py-3 font-medium">Invitado</th>
-              <th className="px-4 py-3 font-medium">Pases</th>
-              <th className="px-4 py-3 font-medium">Estatus</th>
-              <th className="px-4 py-3 font-medium">Envío</th>
+              <th className="px-4 py-3 font-medium">Guest</th>
+              <th className="px-4 py-3 font-medium">Passes</th>
+              <th className="px-4 py-3 font-medium">Status</th>
+              <th className="px-4 py-3 font-medium">Share</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {guests.map((guest) => {
-              const inviteUrl = `${baseUrl.replace(/\/$/, '')}/${event.slug}?invitado=${encodeURIComponent(guest.token)}`;
+              const inviteUrl = `${baseUrl.replace(/\/$/, '')}/${event.slug}?guest=${encodeURIComponent(guest.token)}`;
               const whatsappUrl = buildWhatsAppShareUrl({
                 phone: guest.phone,
                 guestName: guest.name,
@@ -160,7 +160,7 @@ export function GuestsManagerClient({
                       className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-xs font-medium text-white hover:bg-emerald-700"
                     >
                       <MessageCircle className="h-3.5 w-3.5" />
-                      Enviar por WhatsApp
+                      Send via WhatsApp
                     </a>
                   </td>
                 </tr>

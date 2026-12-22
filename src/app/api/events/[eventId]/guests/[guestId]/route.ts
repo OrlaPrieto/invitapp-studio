@@ -20,17 +20,17 @@ export async function PATCH(request: Request, context: RouteContext) {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: 'JSON inválido.' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid JSON body.' }, { status: 400 });
   }
 
   const parsed = TablePatchSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: 'Nombre de mesa inválido.' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid table name.' }, { status: 400 });
   }
 
   const updated = await updateGuestTable(eventId, guestId, parsed.data.tableName);
   if (!updated) {
-    return NextResponse.json({ error: 'Invitado no encontrado.' }, { status: 404 });
+    return NextResponse.json({ error: 'Guest not found.' }, { status: 404 });
   }
 
   return NextResponse.json({ guest: updated });

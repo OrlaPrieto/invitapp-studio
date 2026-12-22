@@ -7,7 +7,7 @@ export interface GuestbookEntryDocument {
   author: string;
   message: string;
   audioUrl?: string;
-  /** Moderación activa por defecto: nace oculto hasta aprobación del admin */
+  /** Moderation enabled by default: stays hidden until approved by admin */
   approved: boolean;
   createdAt: Date;
   updatedAt: Date;

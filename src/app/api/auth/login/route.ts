@@ -18,7 +18,7 @@ export async function POST(request: Request) {
   const limit = await checkRateLimit(RATE_LIMIT_POLICIES.login, ip);
   if (!limit.allowed) {
     return NextResponse.json(
-      { error: 'Demasiados intentos de inicio de sesión. Intenta más tarde.' },
+      { error: 'Too many login attempts. Please try again later.' },
       { status: 429 }
     );
   }
@@ -27,16 +27,16 @@ export async function POST(request: Request) {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: 'Cuerpo JSON inválido.' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid JSON body.' }, { status: 400 });
   }
 
   const parsed = LoginSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: 'Credenciales inválidas.' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid credentials.' }, { status: 400 });
   }
 
   if (!verifyAdminCredentials(parsed.data.email, parsed.data.password)) {
-    return NextResponse.json({ error: 'Correo o contraseña incorrectos.' }, { status: 401 });
+    return NextResponse.json({ error: 'Invalid email or password.' }, { status: 401 });
   }
 
   const token = await createAdminSessionToken(parsed.data.email.trim().toLowerCase());

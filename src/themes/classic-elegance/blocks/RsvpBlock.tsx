@@ -61,13 +61,13 @@ export function ClassicRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp']
 
       setFeedback(
         result.status === 'confirmed'
-          ? `Confirmación registrada para ${result.confirmedPasses} ${
-              result.confirmedPasses === 1 ? 'lugar' : 'lugares'
-            }. ¡Te esperamos!`
-          : 'Agradecemos mucho que nos avises. Tu respuesta fue guardada.'
+          ? `RSVP confirmed for ${result.confirmedPasses} ${
+              result.confirmedPasses === 1 ? 'seat' : 'seats'
+            }. We look forward to celebrating with you!`
+          : 'Thank you for letting us know. Your response has been saved.'
       );
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Error al enviar confirmación.');
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to submit RSVP.');
     } finally {
       setSubmitting(false);
     }
@@ -97,7 +97,7 @@ export function ClassicRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp']
 
       {!guest ? (
         <p className="mt-4 text-center text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-          Para confirmar tu asistencia, ingresa desde el enlace personalizado que recibiste por WhatsApp.
+          To confirm your attendance, please open the personalized link sent via WhatsApp.
         </p>
       ) : (
         <form onSubmit={handleSubmit} className="mt-6 space-y-5">
@@ -109,7 +109,7 @@ export function ClassicRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp']
               {guest.name}
             </p>
             <p className="mt-0.5" style={{ color: 'var(--text-muted)' }}>
-              Pases reservados: {guest.maxPasses}
+              Reserved passes: {guest.maxPasses}
             </p>
           </div>
 
@@ -125,7 +125,7 @@ export function ClassicRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp']
                 borderColor: 'var(--accent)',
               }}
             >
-              {data.acceptLabel || 'Sí, asistiré'}
+              {data.acceptLabel || 'Joyfully Accepts'}
             </motion.button>
             <motion.button
               type="button"
@@ -138,7 +138,7 @@ export function ClassicRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp']
                 borderColor: 'var(--border)',
               }}
             >
-              {data.declineLabel || 'No podré asistir'}
+              {data.declineLabel || 'Regretfully Declines'}
             </motion.button>
           </div>
 
@@ -147,7 +147,7 @@ export function ClassicRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp']
             guest.partyMembers.length > 0 && (
               <fieldset className="space-y-2">
                 <legend className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-                  Selecciona quiénes asistirán
+                  Select attending guests
                 </legend>
                 {guest.partyMembers.map((member) => {
                   const checked = selectedMembers.includes(member);
@@ -180,14 +180,14 @@ export function ClassicRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp']
                 className="block text-xs font-medium"
                 style={{ color: 'var(--text-muted)' }}
               >
-                Restricciones alimentarias o alergias (opcional)
+                Dietary restrictions or allergies (optional)
               </label>
               <input
                 id="ce-dietary"
                 type="text"
                 value={dietaryNotes}
                 onChange={(e) => setDietaryNotes(e.target.value)}
-                placeholder="Ej. Menú vegetariano, sin mariscos..."
+                placeholder="e.g. Vegetarian, no shellfish..."
                 className="mt-1.5 min-h-11 w-full rounded-[var(--radius)] border px-3.5 text-sm outline-none"
                 style={{
                   backgroundColor: 'var(--bg-primary)',
@@ -204,7 +204,7 @@ export function ClassicRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp']
             className="min-h-11 w-full rounded-full text-xs font-medium uppercase tracking-[0.2em] text-white disabled:opacity-60"
             style={{ backgroundColor: 'var(--accent)' }}
           >
-            {submitting ? 'Guardando...' : 'Confirmar respuesta'}
+            {submitting ? 'Saving...' : 'Confirm RSVP'}
           </motion.button>
 
           {feedback && (

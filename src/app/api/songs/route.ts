@@ -12,7 +12,7 @@ export async function POST(request: Request) {
   try {
     body = (await request.json()) as Partial<SongSuggestionInput>;
   } catch {
-    return NextResponse.json({ error: 'JSON inválido.' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid JSON body.' }, { status: 400 });
   }
 
   const ip = getClientIp(request.headers);
@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   );
   if (!limit.allowed) {
     return NextResponse.json(
-      { error: 'Demasiadas sugerencias de canciones. Intenta más tarde.' },
+      { error: 'Too many song requests. Please try again later.' },
       { status: 429 }
     );
   }

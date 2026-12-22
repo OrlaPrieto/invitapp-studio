@@ -6,7 +6,7 @@ function getQrSecret(): string {
     return secret;
   }
   if (process.env.NODE_ENV === 'production') {
-    throw new Error('QR_SIGNING_SECRET debe configurarse en producción (mínimo 16 caracteres).');
+    throw new Error('QR_SIGNING_SECRET must be set in production (minimum 16 characters).');
   }
   return 'dev-only-invitapp-qr-signing-secret';
 }
@@ -19,8 +19,8 @@ function computeSignature(eventId: string, guestToken: string): string {
 }
 
 /**
- * Genera un token QR compacto y firmado con HMAC-SHA256:
- * formato: v1.<eventId>.<guestToken>.<signature24>
+ * Generates a compact HMAC-SHA256 signed QR token:
+ * format: v1.<eventId>.<guestToken>.<signature24>
  */
 export function signGuestQrToken(eventId: string, guestToken: string): string {
   const sig = computeSignature(eventId, guestToken);

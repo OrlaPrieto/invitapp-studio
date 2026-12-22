@@ -42,10 +42,10 @@ export function SeatingManagerClient({ event, initialGuests }: SeatingManagerCli
           className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Volver al dashboard
+          Back to dashboard
         </Link>
         <h1 className="mt-1 text-2xl font-semibold text-slate-900">
-          Mesas y Asientos · {event.title}
+          Seating & Tables · {event.title}
         </h1>
       </div>
 
@@ -53,10 +53,10 @@ export function SeatingManagerClient({ event, initialGuests }: SeatingManagerCli
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
-              <th className="px-4 py-3 font-medium">Invitado / Familia</th>
-              <th className="px-4 py-3 font-medium">Pases</th>
-              <th className="px-4 py-3 font-medium">Mesa asignada</th>
-              <th className="px-4 py-3 font-medium">Acción</th>
+              <th className="px-4 py-3 font-medium">Guest / Family</th>
+              <th className="px-4 py-3 font-medium">Passes</th>
+              <th className="px-4 py-3 font-medium">Assigned Table</th>
+              <th className="px-4 py-3 font-medium">Action</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -73,7 +73,7 @@ export function SeatingManagerClient({ event, initialGuests }: SeatingManagerCli
                     onChange={(e) =>
                       setDraftTables((prev) => ({ ...prev, [guest.id]: e.target.value }))
                     }
-                    placeholder="Ej. Mesa 4 · Familia"
+                    placeholder="e.g. Table 4 · Family"
                     className="min-h-9 w-full max-w-xs rounded-lg border border-slate-300 px-3 text-sm"
                   />
                 </td>
@@ -85,7 +85,7 @@ export function SeatingManagerClient({ event, initialGuests }: SeatingManagerCli
                     className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-slate-900 px-3 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-60"
                   >
                     <Save className="h-3.5 w-3.5" />
-                    Guardar
+                    Save
                   </button>
                 </td>
               </tr>

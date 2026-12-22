@@ -14,12 +14,12 @@ export async function POST(_request: Request, context: RouteContext) {
   const { eventId } = await context.params;
   const event = await getEventById(eventId);
   if (!event) {
-    return NextResponse.json({ error: 'Evento no encontrado.' }, { status: 404 });
+    return NextResponse.json({ error: 'Event not found.' }, { status: 404 });
   }
 
   if (!event.webhooks.rsvpConfirmedUrl) {
     return NextResponse.json(
-      { error: 'Configura una URL de webhook antes de enviar una prueba.' },
+      { error: 'Configure a webhook URL before sending a test request.' },
       { status: 400 }
     );
   }
@@ -34,11 +34,11 @@ export async function POST(_request: Request, context: RouteContext) {
         eventId: event.id,
         slug: event.slug,
         eventTitle: event.title || event.slug,
-        guestName: 'Invitado de Prueba',
+        guestName: 'Test Guest',
         guestToken: 'test-webhook-token',
         status: 'confirmed',
         confirmedPasses: 2,
-        attendingMembers: ['Invitado 1', 'Invitado 2'],
+        attendingMembers: ['Guest 1', 'Guest 2'],
       },
     },
   });

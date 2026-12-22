@@ -2,9 +2,9 @@ import type { ThemeManifest } from '@/themes/types';
 
 export const classicEleganceManifest: ThemeManifest = {
   id: 'classic-elegance',
-  name: 'Clásico Editorial',
+  name: 'Classic Editorial',
   description:
-    'Diseño sobrio y atemporal pensado para bodas y XV años, con tipografía serif editorial, espacio negativo equilibrado y acentos cálidos.',
+    'Timeless, understated editorial design for weddings and Sweet 15 / Quinceanera celebrations, with display serif typography, balanced whitespace, and warm accents.',
   version: '1.0.0',
   category: 'classic',
   supportedEventTypes: ['wedding', 'quinceanera', 'other'],
@@ -23,11 +23,11 @@ export const classicEleganceManifest: ThemeManifest = {
     '--radius': '14px',
   },
   editableColors: [
-    { token: '--accent', label: 'Acento principal', defaultValue: '#9e7f47' },
-    { token: '--accent-secondary', label: 'Acento secundario', defaultValue: '#4f6250' },
-    { token: '--bg-primary', label: 'Fondo marfil', defaultValue: '#faf7f2' },
-    { token: '--surface', label: 'Tarjetas', defaultValue: '#ffffff' },
-    { token: '--text-primary', label: 'Texto principal', defaultValue: '#1f1d1b' },
+    { token: '--accent', label: 'Primary Accent', defaultValue: '#9e7f47' },
+    { token: '--accent-secondary', label: 'Secondary Accent', defaultValue: '#4f6250' },
+    { token: '--bg-primary', label: 'Ivory Background', defaultValue: '#faf7f2' },
+    { token: '--surface', label: 'Card Surface', defaultValue: '#ffffff' },
+    { token: '--text-primary', label: 'Primary Text', defaultValue: '#1f1d1b' },
   ],
   fontPresets: [
     {
@@ -45,21 +45,21 @@ export const classicEleganceManifest: ThemeManifest = {
   ],
   audioPresets: [
     {
-      id: 'vals-acustico',
-      label: 'Vals Acústico (opcional)',
+      id: 'acoustic-waltz',
+      label: 'Acoustic Waltz (optional)',
       url: '',
     },
   ],
   blockLabels: {
-    hero: { title: 'Portada Editorial', subtitle: 'Bienvenida clásica con monograma' },
-    hosts: { title: 'Protagonistas e Historia', subtitle: 'Semblanza y código de vestimenta' },
-    countdown: { title: 'Cuenta Regresiva', subtitle: 'Contador editorial hacia el gran día' },
-    itinerary: { title: 'Itinerario del Evento', subtitle: 'Horarios, sedes, mapa y calendario' },
-    rsvp: { title: 'Confirmación RSVP', subtitle: 'Pases asignados y restricciones' },
-    gifts: { title: 'Mesa de Regalos', subtitle: 'Tiendas y transferencia' },
-    music: { title: 'Música para la Fiesta', subtitle: 'Sugerencias para el DJ' },
-    guestbook: { title: 'Libro de Firmas', subtitle: 'Dedicatorias con moderación' },
-    hotels: { title: 'Hospedaje Recomendado', subtitle: 'Hoteles y guía local' },
+    hero: { title: 'Editorial Cover', subtitle: 'Classic welcome screen with monogram' },
+    hosts: { title: 'Honorees & Story', subtitle: 'Bio, story, and dress code' },
+    countdown: { title: 'Countdown', subtitle: 'Editorial countdown to the big day' },
+    itinerary: { title: 'Event Schedule', subtitle: 'Times, venues, map, and calendar' },
+    rsvp: { title: 'RSVP Confirmation', subtitle: 'Assigned passes and dietary notes' },
+    gifts: { title: 'Gift Registry', subtitle: 'Registries and bank transfer' },
+    music: { title: 'DJ Song Requests', subtitle: 'Music suggestions for the dance floor' },
+    guestbook: { title: 'Guestbook', subtitle: 'Messages and voice notes with moderation' },
+    hotels: { title: 'Recommended Hotels', subtitle: 'Accommodations and local travel guide' },
   },
   defaultEnabledBlocks: ['hero', 'hosts', 'countdown', 'itinerary', 'rsvp'],
   defaultBlockOrder: [

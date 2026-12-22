@@ -1,29 +1,29 @@
 # InvitApp Studio
 
-Plataforma **single-admin** de invitaciones digitales interactivas para **Bodas y XV Años**, diseñada bajo una arquitectura **Headless Engine + Theme Plugins** con Next.js 16 (App Router), TypeScript estricto, Tailwind CSS, Framer Motion, MongoDB (Mongoose) y Zod.
+Single-admin interactive digital invitation platform for **Weddings and Sweet 15 / Quinceañera** celebrations, built on a **Headless Engine + Theme Plugins** architecture with Next.js 16 (App Router), strict TypeScript, Tailwind CSS, Framer Motion, MongoDB (Mongoose), and Zod.
 
 ---
 
-## Arquitectura
+## Architecture
 
-- **`src/engine/` (Headless):** Autenticación de administrador único, rate limiting, modelos Mongoose, esquemas Zod (`EventDraftSchema`, `EventPublishSchema`, `EventPublicViewSchema`), servicios (RSVP, QR, webhooks, `.ics`, CSV, firma de subidas directas), hooks headless y `InvitationRenderer`.
-- **`src/themes/` (100% Presentacional):**
-  - `registry.ts`: Importa los `manifest.ts` síncronamente para `/admin` y carga el código/CSS de cada tema de forma lazy (`() => import(...)`).
-  - `_base/`: Bloques de fallback automático estilizados con CSS Variables.
-  - `classic-elegance/` (Fase 1, predeterminado) y `travel-boarding/` (Fase 2).
-- **`src/proxy.ts` (Next.js 16):** Protege `/admin/*` (salvo `/admin/login`), **todos** los métodos (`GET`, `POST`, `PATCH`, `DELETE`) de `/api/events/*` y `/api/qr/verify`.
-- **Aislamiento de bundles:** Cada tema incluye marcadores únicos (`INVITAPP_JS_MARKER::<id>` y `--theme-css-marker: "INVITAPP_CSS_MARKER::<id>"`) validados tras el build con `npm run verify:bundles`.
+- **`src/engine/` (Headless):** Single-admin auth, sliding-window rate limiting, Mongoose models, Zod schemas (`EventDraftSchema`, `EventPublishSchema`, `EventPublicViewSchema`), services (RSVP, HMAC QR passes, signed webhooks, `.ics` calendar, CSV export, direct upload signing), headless hooks, and `InvitationRenderer`.
+- **`src/themes/` (100% Presentational):**
+  - `registry.ts`: Imports each theme's `manifest.ts` synchronously for `/admin` and lazy-loads theme code/CSS via `() => import(...)`.
+  - `_base/`: Automatic fallback blocks styled strictly via CSS Variables.
+  - `classic-elegance/` (default) and `travel-boarding/`.
+- **`src/proxy.ts` (Next.js 16):** Protects `/admin/*` (except `/admin/login`), **all** HTTP methods (`GET`, `POST`, `PATCH`, `DELETE`) of `/api/events/*`, and `/api/qr/verify`.
+- **Bundle Isolation:** Each theme embeds unique JS/CSS markers (`INVITAPP_JS_MARKER::<id>` and `--theme-css-marker: "INVITAPP_CSS_MARKER::<id>"`) verified post-build via `npm run verify:bundles`.
 
 ---
 
-## Configuración Local
+## Local Setup
 
-1. Copia el archivo de variables de entorno:
+1. Copy the environment template:
    ```bash
    cp .env.example .env.local
    ```
-2. Completa los valores de MongoDB, credenciales de administrador (`ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, `AUTH_SESSION_SECRET`) y tu proveedor de media (`cloudinary` o `r2`).
-3. Instala dependencias y arranca el entorno de desarrollo:
+2. Configure MongoDB, single-admin credentials (`ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, `AUTH_SESSION_SECRET`), and your media provider (`cloudinary` or `r2`).
+3. Install dependencies and start the development server:
    ```bash
    npm install
    npm run dev
@@ -31,26 +31,23 @@ Plataforma **single-admin** de invitaciones digitales interactivas para **Bodas 
 
 ---
 
-## Scripts Disponibles
+## Available Scripts
 
-| Script | Propósito |
+| Script | Purpose |
 | :--- | :--- |
-| `npm run dev` | Inicia el servidor de desarrollo de Next.js 16 |
-| `npm run build` | Compila la aplicación para producción |
-| `npm run verify:bundles` | Audita `.next/static/` para confirmar separación JS/CSS de los temas registrados |
-| `npm run lint` | Ejecuta ESLint |
-| `npm run typecheck` | Ejecuta `tsc --noEmit` en modo estricto |
-| `npm run test` | Ejecuta Vitest (engine + contratos de temas) |
-| `npm run test:e2e` | Ejecuta Playwright en viewport móvil `390×844` |
+| `npm run dev` | Starts the Next.js 16 development server |
+| `npm run build` | Builds the production bundle |
+| `npm run verify:bundles` | Audits `.next/static/` to verify JS/CSS isolation for all registered themes |
+| `npm run lint` | Runs ESLint |
+| `npm run typecheck` | Runs `tsc --noEmit` in strict mode |
+| `npm run test` | Runs Vitest (engine unit tests + theme contract suite) |
+| `npm run test:e2e` | Runs Playwright E2E tests on mobile viewport `390×844` |
 
 ---
 
-## Servidores MCP Recomendados
+## Recommended MCP Servers
 
-Para acelerar el desarrollo, pruebas visuales y despliegue con Antigravity, se recomiendan los siguientes servidores MCP:
-
-### 1. Playwright / Browser (Auditoría Móvil `390×844` y E2E)
-Permite inspeccionar en vivo las invitaciones en viewport móvil, verificar ausencias de overflow horizontal y validar respuestas de red por tema.
+### 1. Playwright / Browser (Mobile `390×844` Audit & E2E)
 ```json
 {
   "mcpServers": {
@@ -62,8 +59,7 @@ Permite inspeccionar en vivo las invitaciones en viewport móvil, verificar ause
 }
 ```
 
-### 2. MongoDB (Inspección de Colecciones e Índices)
-Útil para auditar documentos `events`, `guests`, `guestbookentries` y `songsuggestions` durante desarrollo y depuración.
+### 2. MongoDB (Collections & Indexes Inspection)
 ```json
 {
   "mcpServers": {
@@ -78,15 +74,14 @@ Permite inspeccionar en vivo las invitaciones en viewport móvil, verificar ause
 }
 ```
 
-### 3. GitHub / Vercel (Despliegue y Previews)
-- **GitHub MCP:** Para gestionar PRs, issues y revisiones automatizadas.
-- **Vercel MCP:** Para revisar logs de producción, variables de entorno y despliegues de preview de Next.js 16.
-  *(En Antigravity puedes instalar el plugin oficial de Vercel desde el Marketplace).*
+### 3. GitHub & Vercel
+- **GitHub MCP:** Manage pull requests, issues, and automated reviews.
+- **Vercel MCP:** Inspect production logs, environment variables, and Next.js 16 preview deployments.
 
 ---
 
-## Gobernanza del Repositorio
+## Repository Governance
 
-- Lee [`AGENTS.md`](./AGENTS.md) antes de iniciar cualquier cambio.
-- Usa [`.agents/skills/create-theme-skin/SKILL.md`](./.agents/skills/create-theme-skin/SKILL.md) para agregar nuevos temas visuales.
-- Usa [`.agents/skills/create-event-block/SKILL.md`](./.agents/skills/create-event-block/SKILL.md) para agregar nuevos bloques funcionales.
+- Read [`AGENTS.md`](./AGENTS.md) before making any changes.
+- Follow [`.agents/skills/create-theme-skin/SKILL.md`](./.agents/skills/create-theme-skin/SKILL.md) to add a new visual theme.
+- Follow [`.agents/skills/create-event-block/SKILL.md`](./.agents/skills/create-event-block/SKILL.md) to add a new event block.

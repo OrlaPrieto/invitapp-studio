@@ -24,7 +24,7 @@ export function ClassicHostsBlock({ title, data, runtime }: BlockPropsMap['hosts
         className="text-[11px] font-medium uppercase tracking-[0.26em]"
         style={{ color: 'var(--accent)' }}
       >
-        {runtime.event.eventType === 'quinceanera' ? 'La Festejada' : 'Los Protagonistas'}
+        {runtime.event.eventType === 'quinceanera' ? 'The Honoree' : 'The Couple'}
       </p>
       <h2
         className="mt-2 text-3xl font-normal"
@@ -78,7 +78,7 @@ export function ClassicHostsBlock({ title, data, runtime }: BlockPropsMap['hosts
         >
           <Sparkles className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
           <span>
-            Etiqueta: <strong style={{ color: 'var(--text-primary)' }}>{data.dressCode}</strong>
+            Dress Code: <strong style={{ color: 'var(--text-primary)' }}>{data.dressCode}</strong>
           </span>
         </div>
       )}

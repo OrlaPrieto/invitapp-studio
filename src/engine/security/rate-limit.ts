@@ -34,7 +34,7 @@ export function getClientIp(headers: Headers): string {
 }
 
 /**
- * Sliding window en memoria (dev/tests) y preparado para Upstash Redis REST en producción.
+ * In-memory sliding window (dev/tests) with optional Upstash Redis REST backend in production.
  */
 export async function checkRateLimit(
   policy: RateLimitPolicy,
@@ -69,7 +69,7 @@ export async function checkRateLimit(
         };
       }
     } catch {
-      // Fallback seguro al store en memoria si Redis no responde
+      // Safe fallback to in-memory store if Redis is unreachable
     }
   }
 

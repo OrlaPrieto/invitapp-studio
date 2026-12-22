@@ -32,7 +32,7 @@ export function BaseHeroBlock({ data, runtime }: BlockPropsMap['hero']) {
           className="mt-6 rounded-full border px-4 py-1.5 text-xs"
           style={{ borderColor: 'var(--border)', color: 'var(--text-primary)' }}
         >
-          Invitación para: <strong>{runtime.guest.name}</strong> ({runtime.guest.maxPasses} pases)
+          Invitation for: <strong>{runtime.guest.name}</strong> ({runtime.guest.maxPasses} passes)
         </p>
       )}
       <a
@@ -40,7 +40,7 @@ export function BaseHeroBlock({ data, runtime }: BlockPropsMap['hero']) {
         className="mt-8 inline-flex min-h-11 items-center justify-center rounded-full px-6 text-sm font-medium text-white"
         style={{ backgroundColor: 'var(--accent)' }}
       >
-        {data.ctaLabel || 'Ver detalles'}
+        {data.ctaLabel || 'View Details'}
       </a>
     </section>
   );

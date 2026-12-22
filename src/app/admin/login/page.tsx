@@ -22,13 +22,13 @@ export default function AdminLoginPage() {
       });
       const data = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok || !data.ok) {
-        setError(data.error ?? 'No se pudo iniciar sesión.');
+        setError(data.error ?? 'Could not sign in.');
         return;
       }
       router.push('/admin');
       router.refresh();
     } catch {
-      setError('Error de red al iniciar sesión.');
+      setError('Network error while signing in.');
     } finally {
       setLoading(false);
     }
@@ -40,15 +40,15 @@ export default function AdminLoginPage() {
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-600">
           InvitApp Studio
         </p>
-        <h1 className="mt-2 text-2xl font-semibold text-slate-900">Acceso Administrador</h1>
+        <h1 className="mt-2 text-2xl font-semibold text-slate-900">Admin Sign In</h1>
         <p className="mt-1 text-xs text-slate-500">
-          Panel privado de gestión de eventos, invitados y temas.
+          Private dashboard for managing events, guests, and themes.
         </p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
             <label htmlFor="admin-email" className="block text-xs font-medium text-slate-700">
-              Correo electrónico
+              Email address
             </label>
             <input
               id="admin-email"
@@ -61,7 +61,7 @@ export default function AdminLoginPage() {
           </div>
           <div>
             <label htmlFor="admin-password" className="block text-xs font-medium text-slate-700">
-              Contraseña
+              Password
             </label>
             <input
               id="admin-password"
@@ -84,7 +84,7 @@ export default function AdminLoginPage() {
             disabled={loading}
             className="min-h-11 w-full rounded-lg bg-indigo-600 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
           >
-            {loading ? 'Ingresando...' : 'Entrar al panel'}
+            {loading ? 'Signing in...' : 'Sign in'}
           </button>
         </form>
       </div>

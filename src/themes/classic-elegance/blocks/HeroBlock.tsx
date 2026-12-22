@@ -76,8 +76,8 @@ export function ClassicHeroBlock({ data, runtime }: BlockPropsMap['hero']) {
               color: 'var(--text-primary)',
             }}
           >
-            Reservado para <strong>{runtime.guest.name}</strong> · {runtime.guest.maxPasses}{' '}
-            {runtime.guest.maxPasses === 1 ? 'pase' : 'pases'}
+            Reserved for <strong>{runtime.guest.name}</strong> · {runtime.guest.maxPasses}{' '}
+            {runtime.guest.maxPasses === 1 ? 'pass' : 'passes'}
           </div>
         )}
       </div>
@@ -88,7 +88,7 @@ export function ClassicHeroBlock({ data, runtime }: BlockPropsMap['hero']) {
         className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-7 text-xs font-medium uppercase tracking-[0.2em] text-white shadow-xs"
         style={{ backgroundColor: 'var(--accent)' }}
       >
-        {data.ctaLabel || 'Ver detalles'}
+        {data.ctaLabel || 'View Details'}
         <ChevronDown className="h-3.5 w-3.5" />
       </motion.a>
     </motion.section>

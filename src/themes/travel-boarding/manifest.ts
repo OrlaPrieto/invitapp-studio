@@ -2,9 +2,9 @@ import type { ThemeManifest } from '@/themes/types';
 
 export const travelBoardingManifest: ThemeManifest = {
   id: 'travel-boarding',
-  name: 'Viajes & Boarding Pass',
+  name: 'Travel & Boarding Pass',
   description:
-    'Invitación inspirada en aerolíneas boutique: pase de abordar táctil, pasaporte con sellos, tablero de salidas y check-in online.',
+    'Boutique airline invitation theme featuring a tactile boarding pass, passport & destination stamps, split-flap departure board, and online check-in.',
   version: '1.0.0',
   category: 'travel',
   supportedEventTypes: ['wedding', 'quinceanera', 'other'],
@@ -23,11 +23,11 @@ export const travelBoardingManifest: ThemeManifest = {
     '--radius': '16px',
   },
   editableColors: [
-    { token: '--accent', label: 'Azul aerolínea', defaultValue: '#1e3a5f' },
-    { token: '--accent-secondary', label: 'Dorado champaña', defaultValue: '#c5a059' },
-    { token: '--bg-primary', label: 'Papel crema', defaultValue: '#f7f3eb' },
-    { token: '--surface', label: 'Tarjeta', defaultValue: '#ffffff' },
-    { token: '--text-primary', label: 'Tinta', defaultValue: '#1c1c1c' },
+    { token: '--accent', label: 'Airline Navy', defaultValue: '#1e3a5f' },
+    { token: '--accent-secondary', label: 'Champagne Gold', defaultValue: '#c5a059' },
+    { token: '--bg-primary', label: 'Parchment Cream', defaultValue: '#f7f3eb' },
+    { token: '--surface', label: 'Card Surface', defaultValue: '#ffffff' },
+    { token: '--text-primary', label: 'Ink Text', defaultValue: '#1c1c1c' },
   ],
   fontPresets: [
     {
@@ -38,28 +38,28 @@ export const travelBoardingManifest: ThemeManifest = {
     },
     {
       id: 'editorial-mono',
-      label: 'Georgia / System Mono',
+      label: 'Georgia / System Sans',
       displayFont: 'Georgia, serif',
       bodyFont: 'ui-sans-serif, system-ui, sans-serif',
     },
   ],
   audioPresets: [
     {
-      id: 'lounge-acustico',
-      label: 'Lounge Acústico (opcional)',
+      id: 'acoustic-lounge',
+      label: 'Acoustic Lounge (optional)',
       url: '',
     },
   ],
   blockLabels: {
-    hero: { title: 'Boarding Pass', subtitle: 'Pase de abordar interactivo' },
-    hosts: { title: 'Pasaporte & Destino', subtitle: 'Sellos, historia y código de vestimenta' },
-    countdown: { title: 'Cuenta Regresiva', subtitle: 'Tiempo restante para el despegue' },
-    itinerary: { title: 'Departure Board', subtitle: 'Tablero de vuelos e itinerario' },
-    rsvp: { title: 'Online Check-in', subtitle: 'Confirmación de asientos y menú' },
-    gifts: { title: 'Fondo de Luna de Miel', subtitle: 'Mesa de regalos · Regalar millas' },
-    music: { title: 'Playlist de Vuelo', subtitle: 'Sugerencias de música para el DJ' },
-    guestbook: { title: 'Bitácora de Viaje', subtitle: 'Libro de firmas con moderación' },
-    hotels: { title: 'Guía de Viaje & Hoteles', subtitle: 'Hospedaje recomendado en el destino' },
+    hero: { title: 'Boarding Pass', subtitle: 'Interactive boarding pass cover' },
+    hosts: { title: 'Passport & Destination', subtitle: 'Stamps, story, and dress code' },
+    countdown: { title: 'Countdown', subtitle: 'Time remaining until takeoff' },
+    itinerary: { title: 'Departure Board', subtitle: 'Flight schedule & itinerary' },
+    rsvp: { title: 'Online Check-in', subtitle: 'Seat confirmation & menu notes' },
+    gifts: { title: 'Honeymoon Fund', subtitle: 'Gift registry · Gift miles' },
+    music: { title: 'In-Flight Playlist', subtitle: 'DJ song suggestions' },
+    guestbook: { title: 'Travel Log', subtitle: 'Guestbook with moderation' },
+    hotels: { title: 'Travel Guide & Hotels', subtitle: 'Recommended destination stays' },
   },
   defaultEnabledBlocks: [
     'hero',

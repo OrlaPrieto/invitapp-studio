@@ -60,7 +60,7 @@ export function InvitationRenderer({
       });
       const data = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok || !data.ok) {
-        throw new Error(data.error ?? 'No se pudo sugerir la canción.');
+        throw new Error(data.error ?? 'Could not submit song suggestion.');
       }
     },
     [event.slug, guest, isPreviewMode]
@@ -86,7 +86,7 @@ export function InvitationRenderer({
         error?: string;
       };
       if (!res.ok || !data.ok) {
-        throw new Error(data.error ?? 'No se pudo guardar tu firma.');
+        throw new Error(data.error ?? 'Could not submit guestbook entry.');
       }
       return { pendingModeration: Boolean(data.pendingModeration) };
     },
@@ -96,7 +96,7 @@ export function InvitationRenderer({
   const uploadVoiceNoteDirect = useCallback(
     async (file: File): Promise<{ url: string }> => {
       if (isPreviewMode || !guest) {
-        throw new Error('La subida de notas de voz requiere un enlace de invitado activo.');
+        throw new Error('Voice note uploads require a valid guest link.');
       }
 
       const signRes = await fetch('/api/upload/sign', {
@@ -113,7 +113,7 @@ export function InvitationRenderer({
 
       const signed = (await signRes.json()) as SignedUploadPayload & { error?: string };
       if (!signRes.ok) {
-        throw new Error(signed.error ?? 'No se pudo autorizar la subida de audio.');
+        throw new Error(signed.error ?? 'Could not authorize audio upload.');
       }
 
       if (signed.provider === 'r2') {
@@ -123,7 +123,7 @@ export function InvitationRenderer({
           body: file,
         });
         if (!putRes.ok) {
-          throw new Error('Error al subir el audio a R2.');
+          throw new Error('Failed to upload audio to R2.');
         }
         return { url: signed.publicUrl };
       }
@@ -142,7 +142,7 @@ export function InvitationRenderer({
       });
       const uploaded = (await uploadRes.json()) as { secure_url?: string };
       if (!uploadRes.ok || !uploaded.secure_url) {
-        throw new Error('Error al subir el audio a Cloudinary.');
+        throw new Error('Failed to upload audio to Cloudinary.');
       }
       return { url: uploaded.secure_url };
     },
@@ -165,7 +165,7 @@ export function InvitationRenderer({
   if (!plugin) {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-[#faf7f2] text-xs uppercase tracking-[0.2em] text-stone-500">
-        Cargando invitación...
+        Loading invitation...
       </div>
     );
   }

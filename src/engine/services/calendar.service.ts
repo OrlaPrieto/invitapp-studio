@@ -19,7 +19,7 @@ export function buildCalendarIcs(event: EventPublicView): string {
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//InvitApp Studio//ES',
+    'PRODID:-//InvitApp Studio//EN',
     'CALSCALE:GREGORIAN',
     'BEGIN:VEVENT',
     `UID:${event.slug}@invitapp.studio`,

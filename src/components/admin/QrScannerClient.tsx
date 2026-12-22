@@ -40,7 +40,7 @@ export function QrScannerClient({
       };
 
       if (!res.ok || !data.ok || !data.guest) {
-        setResultMsg({ ok: false, text: data.error ?? 'Pase QR no válido.' });
+        setResultMsg({ ok: false, text: data.error ?? 'Invalid QR pass.' });
         return;
       }
 
@@ -49,8 +49,8 @@ export function QrScannerClient({
       setCheckedInPasses((prev) => prev + verifiedGuest.confirmedPasses);
       setResultMsg({
         ok: true,
-        text: `Acceso permitido: ${verifiedGuest.name} (${verifiedGuest.confirmedPasses} pases${
-          verifiedGuest.tableName ? ` · Mesa ${verifiedGuest.tableName}` : ''
+        text: `Access granted: ${verifiedGuest.name} (${verifiedGuest.confirmedPasses} passes${
+          verifiedGuest.tableName ? ` · Table ${verifiedGuest.tableName}` : ''
         }).`,
       });
       setQrInput('');
@@ -67,23 +67,27 @@ export function QrScannerClient({
           className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Volver al dashboard
+          Back to dashboard
         </Link>
         <h1 className="mt-1 text-2xl font-semibold text-slate-900">
-          Control de Acceso QR · {event.title}
+          QR Door Check-in · {event.title}
         </h1>
         <p className="mt-1 text-xs text-slate-500">
-          Asistencia escaneada: <strong>{checkedInPasses}</strong> / {initialMetrics.confirmedPasses} pases confirmados
+          Scanned attendance: <strong>{checkedInPasses}</strong> / {initialMetrics.confirmedPasses}{' '}
+          confirmed passes
         </p>
       </div>
 
       <form
         onSubmit={handleVerify}
-        className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4"
+        className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5"
       >
-        <label htmlFor="qr-token-input" className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+        <label
+          htmlFor="qr-token-input"
+          className="flex items-center gap-2 text-sm font-semibold text-slate-800"
+        >
           <QrCode className="h-4 w-4 text-indigo-600" />
-          Escanear o pegar código QR del invitado
+          Scan or paste guest QR token
         </label>
         <div className="flex flex-col gap-3 sm:flex-row">
           <input
@@ -99,7 +103,7 @@ export function QrScannerClient({
             disabled={verifying}
             className="min-h-11 rounded-lg bg-slate-900 px-6 text-xs font-semibold uppercase tracking-wider text-white hover:bg-slate-800 disabled:opacity-60"
           >
-            {verifying ? 'Verificando...' : 'Verificar acceso'}
+            {verifying ? 'Verifying...' : 'Verify Pass'}
           </button>
         </div>
 
@@ -124,7 +128,7 @@ export function QrScannerClient({
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-700">
-          Estado de Check-in
+          Check-in Status
         </h2>
         <div className="mt-3 divide-y divide-slate-100">
           {guests
@@ -134,7 +138,8 @@ export function QrScannerClient({
                 <div>
                   <p className="font-medium text-slate-900">{guest.name}</p>
                   <p className="text-xs text-slate-500">
-                    {guest.confirmedPasses} pase(s){guest.tableName ? ` · Mesa ${guest.tableName}` : ''}
+                    {guest.confirmedPasses} pass(es)
+                    {guest.tableName ? ` · Table ${guest.tableName}` : ''}
                   </p>
                 </div>
                 <span
@@ -144,7 +149,7 @@ export function QrScannerClient({
                       : 'bg-slate-100 text-slate-600'
                   }`}
                 >
-                  {guest.checkedInAt ? 'Ingresó' : 'Pendiente'}
+                  {guest.checkedInAt ? 'Checked In' : 'Pending'}
                 </span>
               </div>
             ))}

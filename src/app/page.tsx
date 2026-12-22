@@ -7,23 +7,29 @@ export default function HomePage() {
         InvitApp Studio
       </p>
       <h1 className="mt-3 font-serif text-4xl font-normal tracking-tight">
-        Invitaciones Digitales Interactivas
+        Interactive Digital Invitations
       </h1>
       <p className="mt-3 max-w-md text-sm text-stone-600">
-        Plataforma modular para Bodas y XV Años con motor headless, temas aislados y panel administrativo.
+        Modular platform for Weddings and Sweet 15 celebrations built with a headless engine, isolated theme plugins, and an admin studio.
       </p>
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
         <Link
-          href="/boda-elena-y-mateo?invitado=demo-martinez"
+          href="/elena-and-mateo?guest=demo-martinez"
           className="inline-flex min-h-11 items-center rounded-full bg-stone-900 px-6 text-xs font-medium uppercase tracking-widest text-white hover:bg-stone-800"
         >
-          Ver invitación demo
+          Classic Demo
+        </Link>
+        <Link
+          href="/valeria-and-alejandro?guest=travel-martinez"
+          className="inline-flex min-h-11 items-center rounded-full border border-stone-300 bg-white px-6 text-xs font-medium uppercase tracking-widest text-stone-800 hover:bg-stone-100"
+        >
+          Travel Demo
         </Link>
         <Link
           href="/admin"
           className="inline-flex min-h-11 items-center rounded-full border border-stone-300 bg-white px-6 text-xs font-medium uppercase tracking-widest text-stone-800 hover:bg-stone-100"
         >
-          Panel Admin
+          Admin Panel
         </Link>
       </div>
     </main>

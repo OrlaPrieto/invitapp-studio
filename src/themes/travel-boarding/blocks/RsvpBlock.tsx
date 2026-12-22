@@ -52,11 +52,11 @@ export function TravelRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp'])
 
       setFeedback(
         res.status === 'confirmed'
-          ? `Check-in confirmado para ${res.confirmedPasses} asiento(s). ¡Buen viaje!`
-          : 'Check-in actualizado: entendemos que no podrás acompañarnos.'
+          ? `Check-in confirmed for ${res.confirmedPasses} seat(s). Have a wonderful flight!`
+          : 'Check-in updated: thank you for letting us know.'
       );
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'No se pudo completar el check-in.');
+      setErrorMsg(err instanceof Error ? err.message : 'Could not complete check-in.');
     } finally {
       setSubmitting(false);
     }
@@ -77,16 +77,16 @@ export function TravelRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp'])
 
       {!guest ? (
         <p className="mt-4 text-xs" style={{ color: 'var(--text-muted)' }}>
-          Abre tu pase de abordar personal desde WhatsApp para completar tu check-in.
+          Open your personal boarding pass link from WhatsApp to complete online check-in.
         </p>
       ) : (
         <form onSubmit={handleCheckIn} className="mt-4 space-y-4">
           <div className="rounded-xl p-3.5" style={{ backgroundColor: 'var(--bg-primary)' }}>
             <p className="text-[11px] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
-              Asientos Reservados
+              Reserved Seats
             </p>
             <p className="mt-0.5 text-base font-bold">
-              {guest.maxPasses} {guest.maxPasses === 1 ? 'Lugar' : 'Lugares'} · {guest.name}
+              {guest.maxPasses} {guest.maxPasses === 1 ? 'Seat' : 'Seats'} · {guest.name}
             </p>
           </div>
 
@@ -101,7 +101,7 @@ export function TravelRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp'])
                 borderColor: 'var(--accent)',
               }}
             >
-              {data.acceptLabel || 'Confirmar Check-in'}
+              {data.acceptLabel || 'Confirm Check-in'}
             </button>
             <button
               type="button"
@@ -113,14 +113,14 @@ export function TravelRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp'])
                 borderColor: 'var(--border)',
               }}
             >
-              {data.declineLabel || 'Cancelar'}
+              {data.declineLabel || 'Decline'}
             </button>
           </div>
 
           {status === 'confirmed' && guest.partyMembers.length > 0 && (
             <fieldset className="space-y-2">
               <legend className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-                Pasajeros confirmados:
+                Confirmed passengers:
               </legend>
               {guest.partyMembers.map((member) => {
                 const checked = selectedMembers.includes(member);
@@ -149,14 +149,14 @@ export function TravelRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp'])
           {status === 'confirmed' && data.allowDietaryNotes !== false && (
             <div>
               <label htmlFor="tb-diet" className="block text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-                Menú / Alimentación especial
+                Menu / Special dietary notes
               </label>
               <input
                 id="tb-diet"
                 type="text"
                 value={dietaryNotes}
                 onChange={(e) => setDietaryNotes(e.target.value)}
-                placeholder="Ej. Sin gluten, vegetariano..."
+                placeholder="e.g. Gluten-free, vegetarian..."
                 className="mt-1 min-h-11 w-full rounded-lg border px-3 text-sm"
                 style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border)' }}
               />
@@ -170,7 +170,7 @@ export function TravelRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp'])
             className="min-h-11 w-full rounded-lg text-xs font-bold uppercase tracking-[0.18em] text-white disabled:opacity-60"
             style={{ backgroundColor: 'var(--accent)' }}
           >
-            {submitting ? 'Procesando...' : '[ CONFIRMAR CHECK-IN ]'}
+            {submitting ? 'Processing...' : '[ CONFIRM CHECK-IN ]'}
           </motion.button>
 
           {feedback && (

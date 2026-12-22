@@ -25,7 +25,7 @@ export function useRsvp(isPreviewMode: boolean) {
 
       const body = (await response.json()) as Partial<RsvpSubmissionResult> & { error?: string };
       if (!response.ok || !body.ok) {
-        throw new Error(body.error ?? 'No se pudo guardar tu confirmación.');
+        throw new Error(body.error ?? 'Could not save your RSVP.');
       }
 
       return {

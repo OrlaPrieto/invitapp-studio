@@ -19,7 +19,7 @@ export async function requireAdminSession(): Promise<
   if (!session) {
     return {
       ok: false,
-      response: NextResponse.json({ error: 'No autorizado' }, { status: 401 }),
+      response: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }),
     };
   }
   return { ok: true, session };

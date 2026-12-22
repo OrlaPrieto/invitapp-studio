@@ -19,9 +19,9 @@ export function BaseMusicBlock({ title, data, runtime }: BlockPropsMap['music'])
       await runtime.actions.suggestSong({ title: songTitle, artist });
       setSongTitle('');
       setArtist('');
-      setFeedback('¡Gracias! Tu canción fue enviada al DJ.');
+      setFeedback('Thank you! Your song was sent to the DJ.');
     } catch (err) {
-      setFeedback(err instanceof Error ? err.message : 'No se pudo enviar la canción.');
+      setFeedback(err instanceof Error ? err.message : 'Could not submit your song.');
     } finally {
       setSending(false);
     }
@@ -47,7 +47,7 @@ export function BaseMusicBlock({ title, data, runtime }: BlockPropsMap['music'])
 
       {!runtime.guest ? (
         <p className="mt-4 text-center text-xs" style={{ color: 'var(--text-muted)' }}>
-          Abre tu enlace personalizado para sugerir canciones.
+          Open your personalized invitation link to suggest songs.
         </p>
       ) : (
         <form onSubmit={handleSubmit} className="mt-5 space-y-3">
@@ -56,7 +56,7 @@ export function BaseMusicBlock({ title, data, runtime }: BlockPropsMap['music'])
             required
             value={songTitle}
             onChange={(e) => setSongTitle(e.target.value)}
-            placeholder="Nombre de la canción"
+            placeholder="Song title"
             className="min-h-11 w-full rounded-[var(--radius)] border px-3.5 text-sm"
             style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border)' }}
           />
@@ -65,7 +65,7 @@ export function BaseMusicBlock({ title, data, runtime }: BlockPropsMap['music'])
             required
             value={artist}
             onChange={(e) => setArtist(e.target.value)}
-            placeholder="Artista o banda"
+            placeholder="Artist or band"
             className="min-h-11 w-full rounded-[var(--radius)] border px-3.5 text-sm"
             style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border)' }}
           />
@@ -75,7 +75,7 @@ export function BaseMusicBlock({ title, data, runtime }: BlockPropsMap['music'])
             className="min-h-11 w-full rounded-full text-xs font-medium uppercase tracking-[0.18em] text-white disabled:opacity-60"
             style={{ backgroundColor: 'var(--accent)' }}
           >
-            {sending ? 'Enviando...' : 'Sugerir canción'}
+            {sending ? 'Sending...' : 'Suggest song'}
           </button>
           {feedback && (
             <p className="text-center text-xs font-medium" style={{ color: 'var(--accent-secondary)' }}>

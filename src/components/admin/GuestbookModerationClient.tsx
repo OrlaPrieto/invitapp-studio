@@ -48,30 +48,26 @@ export function GuestbookModerationClient({
           className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Volver al dashboard
+          Back to dashboard
         </Link>
         <h1 className="mt-1 text-2xl font-semibold text-slate-900">
-          Firmas y Música · {event.title}
+          Guestbook & Music · {event.title}
         </h1>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        {/* Moderación de Libro de Firmas */}
         <section className="rounded-2xl border border-slate-200 bg-white p-5">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-700">
-            Moderación del Libro de Firmas ({entries.length})
+            Guestbook Moderation ({entries.length})
           </h2>
           {entries.length === 0 ? (
             <p className="mt-4 text-xs text-slate-500">
-              Aún no hay mensajes enviados por los invitados.
+              No guestbook messages have been submitted yet.
             </p>
           ) : (
             <div className="mt-4 space-y-3">
               {entries.map((entry) => (
-                <div
-                  key={entry.id}
-                  className="rounded-xl border border-slate-200 p-4"
-                >
+                <div key={entry.id} className="rounded-xl border border-slate-200 p-4">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-sm font-semibold text-slate-900">{entry.author}</p>
                     <span
@@ -81,7 +77,7 @@ export function GuestbookModerationClient({
                           : 'bg-amber-50 text-amber-700'
                       }`}
                     >
-                      {entry.approved ? 'Aprobada' : 'Pendiente'}
+                      {entry.approved ? 'Approved' : 'Pending'}
                     </span>
                   </div>
                   <p className="mt-2 text-xs leading-relaxed text-slate-600">{entry.message}</p>
@@ -97,7 +93,7 @@ export function GuestbookModerationClient({
                         className="inline-flex min-h-9 items-center gap-1 rounded-lg bg-emerald-600 px-3 text-xs font-medium text-white hover:bg-emerald-700"
                       >
                         <Check className="h-3.5 w-3.5" />
-                        Aprobar y mostrar
+                        Approve & Publish
                       </button>
                     ) : (
                       <button
@@ -107,7 +103,7 @@ export function GuestbookModerationClient({
                         className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-slate-300 px-3 text-xs font-medium text-slate-700 hover:bg-slate-50"
                       >
                         <EyeOff className="h-3.5 w-3.5" />
-                        Ocultar
+                        Hide
                       </button>
                     )}
                   </div>
@@ -117,17 +113,16 @@ export function GuestbookModerationClient({
           )}
         </section>
 
-        {/* Sugerencias de Música */}
         <section className="rounded-2xl border border-slate-200 bg-white p-5">
           <div className="flex items-center gap-2">
             <Music2 className="h-4 w-4 text-indigo-600" />
             <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-700">
-              Canciones Sugeridas ({initialSongs.length})
+              Song Requests ({initialSongs.length})
             </h2>
           </div>
           {initialSongs.length === 0 ? (
             <p className="mt-4 text-xs text-slate-500">
-              Aún no hay canciones sugeridas para el DJ.
+              No DJ song requests have been submitted yet.
             </p>
           ) : (
             <ul className="mt-4 divide-y divide-slate-100">
@@ -136,7 +131,7 @@ export function GuestbookModerationClient({
                   <p className="text-sm font-medium text-slate-900">
                     {song.title} — <span className="text-slate-600">{song.artist}</span>
                   </p>
-                  <p className="mt-0.5 text-xs text-slate-500">Sugerida por {song.guestName}</p>
+                  <p className="mt-0.5 text-xs text-slate-500">Requested by {song.guestName}</p>
                 </li>
               ))}
             </ul>

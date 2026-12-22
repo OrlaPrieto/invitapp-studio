@@ -15,12 +15,12 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const slug = url.searchParams.get('slug');
   if (!slug) {
-    return NextResponse.json({ error: 'Falta el parámetro slug.' }, { status: 400 });
+    return NextResponse.json({ error: 'Missing slug query parameter.' }, { status: 400 });
   }
 
   const event = await getEventBySlug(slug);
   if (!event || event.status !== 'active') {
-    return NextResponse.json({ error: 'Evento no encontrado.' }, { status: 404 });
+    return NextResponse.json({ error: 'Event not found.' }, { status: 404 });
   }
 
   const entries = await listApprovedGuestbookEntries(event.id);
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
   try {
     body = (await request.json()) as Partial<GuestbookEntryInput>;
   } catch {
-    return NextResponse.json({ error: 'JSON inválido.' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid JSON body.' }, { status: 400 });
   }
 
   const ip = getClientIp(request.headers);
@@ -42,7 +42,7 @@ export async function POST(request: Request) {
   );
   if (!limit.allowed) {
     return NextResponse.json(
-      { error: 'Demasiados mensajes enviados. Intenta más tarde.' },
+      { error: 'Too many guestbook submissions. Please try again later.' },
       { status: 429 }
     );
   }

@@ -44,7 +44,7 @@ export function BaseHostsBlock({ title, data, runtime }: BlockPropsMap['hosts'])
       )}
       {data.dressCode && (
         <p className="mt-5 text-center text-xs uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
-          Código de vestimenta: <strong style={{ color: 'var(--text-primary)' }}>{data.dressCode}</strong>
+          Dress Code: <strong style={{ color: 'var(--text-primary)' }}>{data.dressCode}</strong>
         </p>
       )}
     </section>

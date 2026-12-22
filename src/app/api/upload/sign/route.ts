@@ -16,26 +16,26 @@ export async function POST(request: Request) {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: 'JSON inválido.' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid JSON body.' }, { status: 400 });
   }
 
   const parsed = UploadSignRequestSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: parsed.error.issues[0]?.message ?? 'Solicitud de subida inválida.' },
+      { error: parsed.error.issues[0]?.message ?? 'Invalid upload sign request.' },
       { status: 400 }
     );
   }
 
   const isGuestAudio = !session && parsed.data.purpose === 'audio' && Boolean(parsed.data.guestToken);
   if (!session && !isGuestAudio) {
-    return NextResponse.json({ error: 'No autorizado para firmar subidas.' }, { status: 401 });
+    return NextResponse.json({ error: 'Unauthorized to sign uploads.' }, { status: 401 });
   }
 
   const policy = session ? RATE_LIMIT_POLICIES.uploadSignAdmin : RATE_LIMIT_POLICIES.uploadSignGuest;
   const limit = await checkRateLimit(policy, session ? session.email : `${ip}:${parsed.data.guestToken ?? ''}`);
   if (!limit.allowed) {
-    return NextResponse.json({ error: 'Límite de subidas excedido.' }, { status: 429 });
+    return NextResponse.json({ error: 'Upload rate limit exceeded.' }, { status: 429 });
   }
 
   const signed = createSignedDirectUpload(parsed.data);

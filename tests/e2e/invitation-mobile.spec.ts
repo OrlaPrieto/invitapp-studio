@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
-test.describe('Invitaciones públicas móviles (390x844) y aislamiento de bundles', () => {
-  test('classic-elegance renderiza sin overflow, ignora ?preview=1 sin sesión y NO descarga travel-boarding', async ({
+test.describe('Mobile public invitations (390x844) and bundle isolation', () => {
+  test('classic-elegance renders without overflow, ignores ?preview=1 without session, and does NOT download travel-boarding', async ({
     page,
   }) => {
     const downloadedBodies: string[] = [];
@@ -11,15 +11,15 @@ test.describe('Invitaciones públicas móviles (390x844) y aislamiento de bundle
         try {
           downloadedBodies.push(await response.text());
         } catch {
-          // ignorar respuestas canceladas
+          // ignore aborted responses
         }
       }
     });
 
-    await page.goto('/boda-elena-y-mateo?invitado=demo-martinez&preview=1&eventDay=1');
+    await page.goto('/elena-and-mateo?guest=demo-martinez&preview=1&eventDay=1');
 
     await expect(page.getByRole('heading', { name: 'Elena & Mateo' })).toBeVisible();
-    await expect(page.getByText('Hoy es el Gran Día')).toHaveCount(0);
+    await expect(page.getByText('Today Is the Big Day')).toHaveCount(0);
     await expect(
       page.locator('[data-theme-js-marker="INVITAPP_JS_MARKER::classic-elegance"]')
     ).toBeVisible();
@@ -29,16 +29,15 @@ test.describe('Invitaciones públicas móviles (390x844) y aislamiento de bundle
     );
     expect(hasOverflow).toBe(false);
 
-    // Ningún recurso JS/CSS descargado debe contener marcadores de travel-boarding
     const combined = downloadedBodies.join('\n');
     expect(combined).not.toContain('INVITAPP_JS_MARKER::travel-boarding');
     expect(combined).not.toContain('INVITAPP_CSS_MARKER::travel-boarding');
 
-    await page.getByRole('button', { name: 'Confirmar respuesta' }).click();
-    await expect(page.getByText(/Confirmación registrada/i)).toBeVisible();
+    await page.getByRole('button', { name: 'Confirm RSVP' }).click();
+    await expect(page.getByText(/RSVP confirmed/i)).toBeVisible();
   });
 
-  test('travel-boarding renderiza Boarding Pass sin overflow y NO descarga classic-elegance', async ({
+  test('travel-boarding renders Boarding Pass without overflow and does NOT download classic-elegance', async ({
     page,
   }) => {
     const downloadedBodies: string[] = [];
@@ -48,12 +47,12 @@ test.describe('Invitaciones públicas móviles (390x844) y aislamiento de bundle
         try {
           downloadedBodies.push(await response.text());
         } catch {
-          // ignorar respuestas canceladas
+          // ignore aborted responses
         }
       }
     });
 
-    await page.goto('/boda-valeria-y-alejandro?invitado=travel-martinez');
+    await page.goto('/valeria-and-alejandro?guest=travel-martinez');
 
     await expect(page.getByText('Valeria & Alejandro')).toBeVisible();
     await expect(

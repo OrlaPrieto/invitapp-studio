@@ -165,6 +165,24 @@ export function EventDashboardClient({
           >
             Firmas y Música
           </Link>
+          <Link
+            href={`/admin/${event.id}/seating`}
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+          >
+            Mesas
+          </Link>
+          <Link
+            href={`/admin/${event.id}/qr`}
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+          >
+            Pases QR
+          </Link>
+          <Link
+            href={`/admin/${event.id}/settings`}
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+          >
+            Ajustes
+          </Link>
           <a
             href={`/api/events/${event.id}/export`}
             className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
@@ -200,15 +218,22 @@ export function EventDashboardClient({
       )}
 
       {/* KPIs */}
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-4">
         <div className="rounded-2xl border border-slate-200 bg-white p-5">
           <p className="text-xs font-medium text-slate-500">Invitados / Familias</p>
           <p className="mt-2 text-3xl font-semibold text-slate-900">{metrics.totalGuests}</p>
-          <div className="mt-2 flex gap-3 text-xs">
-            <span className="text-emerald-600">{metrics.confirmedGuests} Confirmados</span>
-            <span className="text-red-500">{metrics.declinedGuests} Rechazados</span>
-            <span className="text-amber-600">{metrics.pendingGuests} Pendientes</span>
+          <div className="mt-2 flex gap-2 text-xs">
+            <span className="text-emerald-600">{metrics.confirmedGuests} Sí</span>
+            <span className="text-red-500">{metrics.declinedGuests} No</span>
+            <span className="text-amber-600">{metrics.pendingGuests} Pend.</span>
           </div>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-5">
+          <p className="text-xs font-medium text-slate-500">Asistencia QR</p>
+          <p className="mt-2 text-3xl font-semibold text-slate-900">
+            {metrics.checkedInPasses} / {metrics.confirmedPasses}
+          </p>
+          <p className="mt-2 text-xs text-slate-500">Escaneados (Día del Evento)</p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-5">
           <p className="text-xs font-medium text-slate-500">Pases Asignados</p>

@@ -80,6 +80,7 @@ const mockRuntime: InvitationRuntimeContext = {
     submitRsvp: async () => ({ ok: true, status: 'confirmed', confirmedPasses: 2 }),
     suggestSong: async () => {},
     signGuestbook: async () => ({ pendingModeration: true }),
+    uploadVoiceNoteDirect: async () => ({ url: 'https://res.cloudinary.com/demo/video/upload/test.webm' }),
     downloadCalendarIcs: () => {},
   },
 };

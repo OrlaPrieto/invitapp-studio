@@ -85,6 +85,9 @@ export function GuestbookModerationClient({
                     </span>
                   </div>
                   <p className="mt-2 text-xs leading-relaxed text-slate-600">{entry.message}</p>
+                  {entry.audioUrl && (
+                    <audio controls src={entry.audioUrl} className="mt-2 h-8 w-full" />
+                  )}
                   <div className="mt-3 flex gap-2">
                     {!entry.approved ? (
                       <button

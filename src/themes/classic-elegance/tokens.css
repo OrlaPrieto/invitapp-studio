@@ -1,0 +1,19 @@
+[data-theme="classic-elegance"] {
+  --theme-css-marker: "INVITAPP_CSS_MARKER::classic-elegance";
+  --bg-primary: #faf7f2;
+  --surface: #ffffff;
+  --surface-elevated: #f4eee6;
+  --text-primary: #1f1d1b;
+  --text-muted: #6b635b;
+  --accent: #9e7f47;
+  --accent-secondary: #4f6250;
+  --border: #e4dbce;
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --radius: 14px;
+}
+
+[data-theme="classic-elegance"] .ce-hairline {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border), transparent);
+}

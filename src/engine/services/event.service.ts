@@ -1,0 +1,728 @@
+import { randomBytes, randomUUID } from 'node:crypto';
+import { connectToDatabase, isMongoConfigured } from '@/engine/db/client';
+import { EventModel } from '@/engine/db/models/Event.model';
+import { GuestModel } from '@/engine/db/models/Guest.model';
+import { AVAILABLE_BLOCK_KEYS, type BlockKey } from '@/engine/schemas/block-keys';
+import {
+  EventDraftSchema,
+  EventPublishSchema,
+  type EventDraft,
+  type EventDraftInput,
+  type EventPublicView,
+  type EventStatus,
+} from '@/engine/schemas/event.schema';
+import {
+  GuestCreateSchema,
+  type GuestCreateInput,
+  type GuestPublicView,
+  type GuestRsvpStatus,
+} from '@/engine/schemas/guest.schema';
+import { computeIsEventDay } from './event-day.service';
+
+export interface EventRecord extends EventDraft {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface GuestRecord extends GuestPublicView {
+  id: string;
+  eventId: string;
+  phone?: string;
+  respondedAt?: string;
+}
+
+export interface PublicInvitationResolution {
+  event: EventPublicView;
+  guest: GuestPublicView | null;
+  isPreviewMode: boolean;
+  isEventDay: boolean;
+}
+
+export interface EventMetrics {
+  totalGuests: number;
+  confirmedGuests: number;
+  declinedGuests: number;
+  pendingGuests: number;
+  assignedPasses: number;
+  confirmedPasses: number;
+  familiesCount: number;
+}
+
+/**
+ * Proyección segura para el navegador del invitado.
+ * Excluye webhooks, campos internos y cualquier bloque con `enabled: false`.
+ */
+export function toEventPublicView(event: EventDraft): EventPublicView {
+  const enabledBlocks = event.blocksOrder
+    .filter((block) => block.enabled)
+    .sort((a, b) => a.order - b.order)
+    .map((block) => ({
+      ...block,
+      enabled: true as const,
+    }));
+
+  const publicBlockData: EventPublicView['blockData'] = {};
+
+  for (const block of enabledBlocks) {
+    const key = block.key as BlockKey;
+    const value = event.blockData[key];
+    if (value !== undefined) {
+      assignBlockData(publicBlockData, key, value);
+    }
+  }
+
+  return {
+    slug: event.slug,
+    eventType: event.eventType,
+    title: event.title,
+    eventDate: event.eventDate ?? '',
+    timezone: event.timezone,
+    honorees: event.honorees,
+    theme: event.theme,
+    blocksOrder: enabledBlocks,
+    blockData: publicBlockData,
+    seo: {
+      ogTitle: event.seo.ogTitle || undefined,
+      ogDescription: event.seo.ogDescription || undefined,
+      ogImageUrl: event.seo.ogImageUrl || undefined,
+    },
+  };
+}
+
+function assignBlockData<K extends BlockKey>(
+  target: EventPublicView['blockData'],
+  key: K,
+  value: EventPublicView['blockData'][K]
+): void {
+  target[key] = value;
+}
+
+export function toGuestPublicView(guest: GuestRecord): GuestPublicView {
+  return {
+    token: guest.token,
+    name: guest.name,
+    maxPasses: guest.maxPasses,
+    confirmedPasses: guest.confirmedPasses,
+    partyMembers: guest.partyMembers,
+    attendingMembers: guest.attendingMembers,
+    rsvpStatus: guest.rsvpStatus,
+    dietaryNotes: guest.dietaryNotes,
+    tableName: guest.tableName,
+    qrCodeToken: guest.qrCodeToken,
+  };
+}
+
+/* ---------- In-memory store (dev local sin MongoDB y tests) ---------- */
+
+const DEFAULT_DEMO_EVENT_ID = 'evt-demo-elena-mateo';
+
+function createInitialDemoEvents(): Map<string, EventRecord> {
+  const now = new Date().toISOString();
+  const demoEvent: EventRecord = {
+    id: DEFAULT_DEMO_EVENT_ID,
+    slug: 'boda-elena-y-mateo',
+    eventType: 'wedding',
+    status: 'active',
+    title: 'Boda Elena & Mateo',
+    eventDate: '2026-10-17T22:00:00.000Z',
+    timezone: 'America/Mexico_City',
+    honorees: [
+      {
+        id: 'h1',
+        name: 'Elena Valdés',
+        roleLabel: 'La Novia',
+        bio: 'Amante del café de especialidad, la arquitectura y los atardeceres en Oaxaca.',
+        attributes: [],
+      },
+      {
+        id: 'h2',
+        name: 'Mateo Serrano',
+        roleLabel: 'El Novio',
+        bio: 'Fotógrafo de fin de semana, apasionado por la música acústica y los viajes largos.',
+        attributes: [],
+      },
+    ],
+    theme: {
+      themeId: 'classic-elegance',
+      colorOverrides: {},
+      fontPresetId: 'cormorant-inter',
+      audioEnabled: false,
+      extraOptions: {},
+    },
+    blocksOrder: [
+      { key: 'hero', enabled: true, order: 0 },
+      { key: 'hosts', enabled: true, order: 1 },
+      { key: 'countdown', enabled: true, order: 2 },
+      { key: 'itinerary', enabled: true, order: 3 },
+      { key: 'rsvp', enabled: true, order: 4 },
+      { key: 'gifts', enabled: false, order: 5 },
+      { key: 'music', enabled: false, order: 6 },
+      { key: 'guestbook', enabled: false, order: 7 },
+      { key: 'hotels', enabled: false, order: 8 },
+    ],
+    blockData: {
+      hero: {
+        eyebrow: 'NOS CASAMOS',
+        headline: 'Elena & Mateo',
+        subheadline: '17 de Octubre, 2026 · San Miguel de Allende',
+        ctaLabel: 'Ver detalles',
+      },
+      hosts: {
+        sectionTitle: 'Nuestra Historia',
+        story:
+          'Después de cinco años compartiendo viajes, sobremesas y sueños, queremos celebrar contigo el comienzo de nuestra siguiente etapa.',
+        dressCode: 'Formal / Etiqueta Rigurosa',
+      },
+      countdown: {
+        label: 'Cuenta regresiva para el gran día',
+        finishedMessage: '¡Hoy celebramos nuestro enlace!',
+      },
+      itinerary: {
+        items: [
+          {
+            id: 'it-1',
+            time: '16:30',
+            title: 'Ceremonia Religiosa',
+            venueName: 'Parroquia de San Miguel Arcángel',
+            address: 'Plaza Principal s/n, Zona Centro',
+            mapsUrl: 'https://maps.google.com/?q=Parroquia+de+San+Miguel+Arcangel',
+            iconKey: 'ceremony',
+          },
+          {
+            id: 'it-2',
+            time: '18:30',
+            title: 'Cóctel de Bienvenida',
+            venueName: 'Jardín de los Naranjos',
+            address: 'Calz. de la Estación 45',
+            mapsUrl: 'https://maps.google.com/?q=San+Miguel+de+Allende',
+            iconKey: 'cocktail',
+          },
+          {
+            id: 'it-3',
+            time: '20:00',
+            title: 'Banquete y Recepción',
+            venueName: 'Hacienda San Gabriel',
+            address: 'Camino a Dolores km 3',
+            mapsUrl: 'https://maps.google.com/?q=San+Miguel+de+Allende',
+            iconKey: 'dinner',
+          },
+        ],
+        primaryMapsUrl: 'https://maps.google.com/?q=Parroquia+de+San+Miguel+Arcangel',
+        enableAddToCalendar: true,
+      },
+      rsvp: {
+        promptTitle: 'Confirma tu asistencia',
+        acceptLabel: 'Sí, asistiré',
+        declineLabel: 'No podré asistir',
+        allowDietaryNotes: true,
+        allowIndividualGuestSelection: true,
+        generateQrPass: false,
+      },
+    },
+    webhooks: {
+      enabled: false,
+      secretHeaderName: 'x-invitapp-signature',
+    },
+    seo: {
+      ogTitle: 'Boda Elena & Mateo · 17 Oct 2026',
+      ogDescription: 'Te invitamos a celebrar con nosotros en San Miguel de Allende.',
+    },
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  return new Map([[demoEvent.id, demoEvent]]);
+}
+
+function createInitialDemoGuests(): Map<string, GuestRecord> {
+  const guests: GuestRecord[] = [
+    {
+      id: 'gst-1',
+      eventId: DEFAULT_DEMO_EVENT_ID,
+      token: 'demo-martinez',
+      name: 'Familia Martínez',
+      phone: '525512345678',
+      maxPasses: 3,
+      confirmedPasses: 0,
+      partyMembers: ['Carlos Martínez', 'Laura Gómez', 'Sofía Martínez'],
+      attendingMembers: [],
+      rsvpStatus: 'pending',
+    },
+    {
+      id: 'gst-2',
+      eventId: DEFAULT_DEMO_EVENT_ID,
+      token: 'demo-vega',
+      name: 'Sofía Vega',
+      phone: '525598765432',
+      maxPasses: 2,
+      confirmedPasses: 2,
+      partyMembers: ['Sofía Vega', 'Diego Morales'],
+      attendingMembers: ['Sofía Vega', 'Diego Morales'],
+      rsvpStatus: 'confirmed',
+      dietaryNotes: 'Sin mariscos',
+      respondedAt: new Date().toISOString(),
+    },
+    {
+      id: 'gst-3',
+      eventId: DEFAULT_DEMO_EVENT_ID,
+      token: 'demo-torres',
+      name: 'Eduardo Torres',
+      phone: '525544332211',
+      maxPasses: 1,
+      confirmedPasses: 0,
+      partyMembers: ['Eduardo Torres'],
+      attendingMembers: [],
+      rsvpStatus: 'pending',
+    },
+  ];
+
+  return new Map(guests.map((g) => [g.id, g]));
+}
+
+interface MemoryStore {
+  events: Map<string, EventRecord>;
+  guests: Map<string, GuestRecord>;
+}
+
+const globalForStore = globalThis as unknown as { __invitappMemoryStore?: MemoryStore };
+
+function getMemoryStore(): MemoryStore {
+  if (!globalForStore.__invitappMemoryStore) {
+    globalForStore.__invitappMemoryStore = {
+      events: createInitialDemoEvents(),
+      guests: createInitialDemoGuests(),
+    };
+  }
+  return globalForStore.__invitappMemoryStore;
+}
+
+export function resetMemoryStoreForTests(): void {
+  globalForStore.__invitappMemoryStore = {
+    events: createInitialDemoEvents(),
+    guests: createInitialDemoGuests(),
+  };
+}
+
+function normalizeBlocksForPhase(blocks: EventDraft['blocksOrder']): EventDraft['blocksOrder'] {
+  const allowed = new Set<string>(AVAILABLE_BLOCK_KEYS);
+  return blocks.map((block) => ({
+    ...block,
+    enabled: allowed.has(block.key) ? block.enabled : false,
+  }));
+}
+
+export async function listEvents(): Promise<EventRecord[]> {
+  if (isMongoConfigured()) {
+    await connectToDatabase();
+    const docs = await EventModel.find().sort({ updatedAt: -1 }).lean();
+    return docs.map((doc) => ({
+      ...doc,
+      id: String(doc._id),
+      createdAt: doc.createdAt instanceof Date ? doc.createdAt.toISOString() : String(doc.createdAt),
+      updatedAt: doc.updatedAt instanceof Date ? doc.updatedAt.toISOString() : String(doc.updatedAt),
+    }));
+  }
+  return Array.from(getMemoryStore().events.values()).sort((a, b) =>
+    b.updatedAt.localeCompare(a.updatedAt)
+  );
+}
+
+export async function getEventById(eventId: string): Promise<EventRecord | null> {
+  if (isMongoConfigured()) {
+    await connectToDatabase();
+    const doc = await EventModel.findById(eventId).lean();
+    if (!doc) return null;
+    return {
+      ...doc,
+      id: String(doc._id),
+      createdAt: doc.createdAt instanceof Date ? doc.createdAt.toISOString() : String(doc.createdAt),
+      updatedAt: doc.updatedAt instanceof Date ? doc.updatedAt.toISOString() : String(doc.updatedAt),
+    };
+  }
+  return getMemoryStore().events.get(eventId) ?? null;
+}
+
+export async function getEventBySlug(slug: string): Promise<EventRecord | null> {
+  if (isMongoConfigured()) {
+    await connectToDatabase();
+    const doc = await EventModel.findOne({ slug }).lean();
+    if (!doc) return null;
+    return {
+      ...doc,
+      id: String(doc._id),
+      createdAt: doc.createdAt instanceof Date ? doc.createdAt.toISOString() : String(doc.createdAt),
+      updatedAt: doc.updatedAt instanceof Date ? doc.updatedAt.toISOString() : String(doc.updatedAt),
+    };
+  }
+  for (const event of getMemoryStore().events.values()) {
+    if (event.slug === slug) return event;
+  }
+  return null;
+}
+
+export async function createEventDraft(input: EventDraftInput): Promise<EventRecord> {
+  const parsed = EventDraftSchema.parse(input);
+  const defaultBlocks =
+    parsed.blocksOrder.length > 0
+      ? normalizeBlocksForPhase(parsed.blocksOrder)
+      : AVAILABLE_BLOCK_KEYS.map((key, index) => ({ key, enabled: true, order: index }));
+
+  const now = new Date().toISOString();
+
+  if (isMongoConfigured()) {
+    await connectToDatabase();
+    const created = await EventModel.create({
+      ...parsed,
+      status: 'draft',
+      blocksOrder: defaultBlocks,
+    });
+    return {
+      ...parsed,
+      id: String(created._id),
+      status: 'draft',
+      blocksOrder: defaultBlocks,
+      createdAt: created.createdAt.toISOString(),
+      updatedAt: created.updatedAt.toISOString(),
+    };
+  }
+
+  const store = getMemoryStore();
+  for (const existing of store.events.values()) {
+    if (existing.slug === parsed.slug) {
+      throw new Error(`Ya existe un evento con el slug "${parsed.slug}".`);
+    }
+  }
+
+  const id = `evt-${randomUUID().slice(0, 8)}`;
+  const record: EventRecord = {
+    ...parsed,
+    id,
+    status: 'draft',
+    blocksOrder: defaultBlocks,
+    createdAt: now,
+    updatedAt: now,
+  };
+  store.events.set(id, record);
+  return record;
+}
+
+export async function updateEventDraft(
+  eventId: string,
+  patch: Partial<EventDraftInput>
+): Promise<EventRecord | null> {
+  const existing = await getEventById(eventId);
+  if (!existing) return null;
+
+  const merged = EventDraftSchema.parse({
+    ...existing,
+    ...patch,
+    id: existing.id,
+    theme: patch.theme ? { ...existing.theme, ...patch.theme } : existing.theme,
+    blockData: patch.blockData ? { ...existing.blockData, ...patch.blockData } : existing.blockData,
+    seo: patch.seo ? { ...existing.seo, ...patch.seo } : existing.seo,
+    webhooks: patch.webhooks ? { ...existing.webhooks, ...patch.webhooks } : existing.webhooks,
+  });
+
+  const normalizedBlocks = normalizeBlocksForPhase(merged.blocksOrder);
+  const updatedAt = new Date().toISOString();
+
+  if (isMongoConfigured()) {
+    await connectToDatabase();
+    const updated = await EventModel.findByIdAndUpdate(
+      eventId,
+      { ...merged, blocksOrder: normalizedBlocks },
+      { new: true }
+    ).lean();
+    if (!updated) return null;
+    return {
+      ...updated,
+      id: String(updated._id),
+      createdAt: updated.createdAt instanceof Date ? updated.createdAt.toISOString() : String(updated.createdAt),
+      updatedAt: updated.updatedAt instanceof Date ? updated.updatedAt.toISOString() : String(updated.updatedAt),
+    };
+  }
+
+  const record: EventRecord = {
+    ...merged,
+    id: existing.id,
+    blocksOrder: normalizedBlocks,
+    createdAt: existing.createdAt,
+    updatedAt,
+  };
+  getMemoryStore().events.set(existing.id, record);
+  return record;
+}
+
+export async function publishEvent(
+  eventId: string
+): Promise<{ ok: true; event: EventRecord } | { ok: false; issues: Array<{ path: string; message: string }> }> {
+  const existing = await getEventById(eventId);
+  if (!existing) {
+    return { ok: false, issues: [{ path: 'id', message: 'Evento no encontrado.' }] };
+  }
+
+  const validation = EventPublishSchema.safeParse(existing);
+  if (!validation.success) {
+    return {
+      ok: false,
+      issues: validation.error.issues.map((issue) => ({
+        path: issue.path.join('.'),
+        message: issue.message,
+      })),
+    };
+  }
+
+  const updated = await setEventStatus(eventId, 'active');
+  if (!updated) {
+    return { ok: false, issues: [{ path: 'id', message: 'No se pudo publicar el evento.' }] };
+  }
+  return { ok: true, event: updated };
+}
+
+export async function setEventStatus(eventId: string, status: EventStatus): Promise<EventRecord | null> {
+  return updateEventDraft(eventId, { status });
+}
+
+export async function deleteEvent(eventId: string): Promise<boolean> {
+  if (isMongoConfigured()) {
+    await connectToDatabase();
+    const res = await EventModel.findByIdAndDelete(eventId);
+    if (res) {
+      await GuestModel.deleteMany({ eventId });
+      return true;
+    }
+    return false;
+  }
+  const store = getMemoryStore();
+  const existed = store.events.delete(eventId);
+  if (existed) {
+    for (const [guestId, guest] of store.guests.entries()) {
+      if (guest.eventId === eventId) store.guests.delete(guestId);
+    }
+  }
+  return existed;
+}
+
+/* ---------- Guests ---------- */
+
+export async function listGuestsByEvent(eventId: string): Promise<GuestRecord[]> {
+  if (isMongoConfigured()) {
+    await connectToDatabase();
+    const docs = await GuestModel.find({ eventId }).sort({ createdAt: -1 }).lean();
+    return docs.map((doc) => ({
+      id: String(doc._id),
+      eventId: doc.eventId,
+      token: doc.token,
+      name: doc.name,
+      phone: doc.phone,
+      maxPasses: doc.maxPasses,
+      confirmedPasses: doc.confirmedPasses,
+      partyMembers: doc.partyMembers,
+      attendingMembers: doc.attendingMembers,
+      rsvpStatus: doc.rsvpStatus,
+      dietaryNotes: doc.dietaryNotes,
+      tableName: doc.tableName,
+      qrCodeToken: doc.qrCodeToken,
+      respondedAt: doc.respondedAt ? doc.respondedAt.toISOString() : undefined,
+    }));
+  }
+  return Array.from(getMemoryStore().guests.values()).filter((g) => g.eventId === eventId);
+}
+
+export async function findGuestByToken(eventId: string, token: string): Promise<GuestRecord | null> {
+  if (!token) return null;
+  if (isMongoConfigured()) {
+    await connectToDatabase();
+    const doc = await GuestModel.findOne({ eventId, token }).lean();
+    if (!doc) return null;
+    return {
+      id: String(doc._id),
+      eventId: doc.eventId,
+      token: doc.token,
+      name: doc.name,
+      phone: doc.phone,
+      maxPasses: doc.maxPasses,
+      confirmedPasses: doc.confirmedPasses,
+      partyMembers: doc.partyMembers,
+      attendingMembers: doc.attendingMembers,
+      rsvpStatus: doc.rsvpStatus,
+      dietaryNotes: doc.dietaryNotes,
+      tableName: doc.tableName,
+      qrCodeToken: doc.qrCodeToken,
+      respondedAt: doc.respondedAt ? doc.respondedAt.toISOString() : undefined,
+    };
+  }
+  for (const guest of getMemoryStore().guests.values()) {
+    if (guest.eventId === eventId && guest.token === token) {
+      return guest;
+    }
+  }
+  return null;
+}
+
+export async function createGuest(eventId: string, input: GuestCreateInput): Promise<GuestRecord> {
+  const parsed = GuestCreateSchema.parse(input);
+  const token = randomBytes(6).toString('hex');
+
+  if (isMongoConfigured()) {
+    await connectToDatabase();
+    const created = await GuestModel.create({
+      eventId,
+      token,
+      ...parsed,
+      confirmedPasses: 0,
+      attendingMembers: [],
+      rsvpStatus: 'pending',
+    });
+    return {
+      id: String(created._id),
+      eventId,
+      token: created.token,
+      name: created.name,
+      phone: created.phone,
+      maxPasses: created.maxPasses,
+      confirmedPasses: 0,
+      partyMembers: created.partyMembers,
+      attendingMembers: [],
+      rsvpStatus: 'pending',
+      tableName: created.tableName,
+    };
+  }
+
+  const record: GuestRecord = {
+    id: `gst-${randomUUID().slice(0, 8)}`,
+    eventId,
+    token,
+    name: parsed.name,
+    phone: parsed.phone,
+    maxPasses: parsed.maxPasses,
+    confirmedPasses: 0,
+    partyMembers: parsed.partyMembers.length > 0 ? parsed.partyMembers : [parsed.name],
+    attendingMembers: [],
+    rsvpStatus: 'pending',
+    tableName: parsed.tableName,
+  };
+  getMemoryStore().guests.set(record.id, record);
+  return record;
+}
+
+export async function updateGuestRsvpRecord(
+  guestId: string,
+  update: {
+    rsvpStatus: GuestRsvpStatus;
+    confirmedPasses: number;
+    attendingMembers: string[];
+    dietaryNotes?: string;
+  }
+): Promise<GuestRecord | null> {
+  const respondedAt = new Date().toISOString();
+
+  if (isMongoConfigured()) {
+    await connectToDatabase();
+    const updated = await GuestModel.findByIdAndUpdate(
+      guestId,
+      { ...update, respondedAt: new Date(respondedAt) },
+      { new: true }
+    ).lean();
+    if (!updated) return null;
+    return {
+      id: String(updated._id),
+      eventId: updated.eventId,
+      token: updated.token,
+      name: updated.name,
+      phone: updated.phone,
+      maxPasses: updated.maxPasses,
+      confirmedPasses: updated.confirmedPasses,
+      partyMembers: updated.partyMembers,
+      attendingMembers: updated.attendingMembers,
+      rsvpStatus: updated.rsvpStatus,
+      dietaryNotes: updated.dietaryNotes,
+      tableName: updated.tableName,
+      qrCodeToken: updated.qrCodeToken,
+      respondedAt,
+    };
+  }
+
+  const store = getMemoryStore();
+  const existing = store.guests.get(guestId);
+  if (!existing) return null;
+  const updated: GuestRecord = {
+    ...existing,
+    ...update,
+    respondedAt,
+  };
+  store.guests.set(guestId, updated);
+  return updated;
+}
+
+export function computeEventMetrics(guests: readonly GuestRecord[]): EventMetrics {
+  let confirmedGuests = 0;
+  let declinedGuests = 0;
+  let pendingGuests = 0;
+  let assignedPasses = 0;
+  let confirmedPasses = 0;
+
+  for (const guest of guests) {
+    assignedPasses += guest.maxPasses;
+    confirmedPasses += guest.confirmedPasses;
+    if (guest.rsvpStatus === 'confirmed') confirmedGuests += 1;
+    else if (guest.rsvpStatus === 'declined') declinedGuests += 1;
+    else pendingGuests += 1;
+  }
+
+  return {
+    totalGuests: guests.length,
+    confirmedGuests,
+    declinedGuests,
+    pendingGuests,
+    assignedPasses,
+    confirmedPasses,
+    familiesCount: guests.length,
+  };
+}
+
+/**
+ * Resuelve una invitación pública aplicando la matriz de visibilidad v3.1:
+ * - archived: NUNCA público (null → 404).
+ * - draft: solo visible si hasAdminSession === true (sin sesión → null → 404).
+ * - ?preview=1 y &eventDay=1: solo surten efecto si hasAdminSession === true.
+ */
+export async function resolvePublicInvitation(
+  slug: string,
+  options: {
+    guestToken?: string | null;
+    hasAdminSession: boolean;
+    previewRequested: boolean;
+    eventDayRequested: boolean;
+    now?: Date;
+  }
+): Promise<PublicInvitationResolution | null> {
+  const event = await getEventBySlug(slug);
+  if (!event) return null;
+
+  if (event.status === 'archived') {
+    return null;
+  }
+
+  if (event.status === 'draft' && !options.hasAdminSession) {
+    return null;
+  }
+
+  const isPreviewMode = options.hasAdminSession && options.previewRequested;
+  const isEventDay = computeIsEventDay(event.eventDate, event.timezone, {
+    now: options.now,
+    previewEventDayOverride: isPreviewMode && options.eventDayRequested,
+  });
+
+  const guestRecord = options.guestToken
+    ? await findGuestByToken(event.id, options.guestToken)
+    : null;
+
+  return {
+    event: toEventPublicView(event),
+    guest: guestRecord ? toGuestPublicView(guestRecord) : null,
+    isPreviewMode,
+    isEventDay,
+  };
+}

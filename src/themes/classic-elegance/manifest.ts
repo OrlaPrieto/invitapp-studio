@@ -1,0 +1,81 @@
+import type { ThemeManifest } from '@/themes/types';
+
+export const classicEleganceManifest: ThemeManifest = {
+  id: 'classic-elegance',
+  name: 'Clásico Editorial',
+  description:
+    'Diseño sobrio y atemporal pensado para bodas y XV años, con tipografía serif editorial, espacio negativo equilibrado y acentos cálidos.',
+  version: '1.0.0',
+  category: 'classic',
+  supportedEventTypes: ['wedding', 'quinceanera', 'other'],
+  previewImageUrl: '/themes/classic-elegance-preview.png',
+  defaultTokens: {
+    '--bg-primary': '#faf7f2',
+    '--surface': '#ffffff',
+    '--surface-elevated': '#f4eee6',
+    '--text-primary': '#1f1d1b',
+    '--text-muted': '#6b635b',
+    '--accent': '#9e7f47',
+    '--accent-secondary': '#4f6250',
+    '--border': '#e4dbce',
+    '--font-display': '"Cormorant Garamond", Georgia, "Times New Roman", serif',
+    '--font-body': '"Inter", system-ui, -apple-system, sans-serif',
+    '--radius': '14px',
+  },
+  editableColors: [
+    { token: '--accent', label: 'Acento principal', defaultValue: '#9e7f47' },
+    { token: '--accent-secondary', label: 'Acento secundario', defaultValue: '#4f6250' },
+    { token: '--bg-primary', label: 'Fondo marfil', defaultValue: '#faf7f2' },
+    { token: '--surface', label: 'Tarjetas', defaultValue: '#ffffff' },
+    { token: '--text-primary', label: 'Texto principal', defaultValue: '#1f1d1b' },
+  ],
+  fontPresets: [
+    {
+      id: 'cormorant-inter',
+      label: 'Cormorant Garamond / Inter',
+      displayFont: '"Cormorant Garamond", Georgia, serif',
+      bodyFont: '"Inter", system-ui, sans-serif',
+    },
+    {
+      id: 'playfair-sans',
+      label: 'Playfair Display / Plus Jakarta Sans',
+      displayFont: '"Playfair Display", Georgia, serif',
+      bodyFont: '"Plus Jakarta Sans", system-ui, sans-serif',
+    },
+  ],
+  audioPresets: [
+    {
+      id: 'vals-acustico',
+      label: 'Vals Acústico (opcional)',
+      url: '',
+    },
+  ],
+  blockLabels: {
+    hero: { title: 'Portada Editorial', subtitle: 'Bienvenida clásica con monograma' },
+    hosts: { title: 'Protagonistas e Historia', subtitle: 'Semblanza y código de vestimenta' },
+    countdown: { title: 'Cuenta Regresiva', subtitle: 'Contador editorial hacia el gran día' },
+    itinerary: { title: 'Itinerario del Evento', subtitle: 'Horarios, sedes, mapa y calendario' },
+    rsvp: { title: 'Confirmación RSVP', subtitle: 'Pases asignados y restricciones' },
+    gifts: { title: 'Mesa de Regalos', subtitle: 'Tiendas y transferencia (Fase 2)' },
+    music: { title: 'Música para la Fiesta', subtitle: 'Sugerencias para el DJ (Fase 2)' },
+    guestbook: { title: 'Libro de Firmas', subtitle: 'Dedicatorias con moderación (Fase 2)' },
+    hotels: { title: 'Hospedaje Recomendado', subtitle: 'Hoteles y guía local (Fase 2)' },
+  },
+  defaultEnabledBlocks: ['hero', 'hosts', 'countdown', 'itinerary', 'rsvp'],
+  defaultBlockOrder: [
+    'hero',
+    'hosts',
+    'countdown',
+    'itinerary',
+    'rsvp',
+    'gifts',
+    'music',
+    'guestbook',
+    'hotels',
+  ],
+  capabilities: {
+    supportsAudio: true,
+    supportsEventDayMode: true,
+    hasInteractiveIntro: true,
+  },
+};

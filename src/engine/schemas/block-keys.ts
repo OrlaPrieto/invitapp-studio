@@ -2,6 +2,7 @@ export const BLOCK_KEYS = [
   'hero',
   'hosts',
   'countdown',
+  'gallery',
   'itinerary',
   'rsvp',
   'gifts',
@@ -13,7 +14,7 @@ export const BLOCK_KEYS = [
 export type BlockKey = (typeof BLOCK_KEYS)[number];
 
 /**
- * All 9 blocks enabled for activation in the Admin Panel and publishing.
+ * All 10 blocks enabled for activation in the Admin Panel and publishing.
  */
 export const AVAILABLE_BLOCK_KEYS = BLOCK_KEYS;
 

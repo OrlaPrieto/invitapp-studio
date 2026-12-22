@@ -7,6 +7,7 @@ import type { InvitationRuntimeContext, ThemePlugin } from '@/themes/types';
 import { BaseHeroBlock } from '@/themes/_base/blocks/HeroBlock';
 import { BaseHostsBlock } from '@/themes/_base/blocks/HostsBlock';
 import { BaseCountdownBlock } from '@/themes/_base/blocks/CountdownBlock';
+import { BaseGalleryBlock } from '@/themes/_base/blocks/GalleryBlock';
 import { BaseItineraryBlock } from '@/themes/_base/blocks/ItineraryBlock';
 import { BaseRsvpBlock } from '@/themes/_base/blocks/RsvpBlock';
 import { BaseGiftsBlock } from '@/themes/_base/blocks/GiftsBlock';
@@ -56,6 +57,17 @@ export function BlockResolver({ blockKey, customTitle, plugin, runtime }: BlockR
           blockKey="countdown"
           title={title}
           data={runtime.event.blockData.countdown ?? {}}
+          runtime={runtime}
+        />
+      );
+    }
+    case 'gallery': {
+      const Component = plugin.blocks.gallery ?? BaseGalleryBlock;
+      return (
+        <Component
+          blockKey="gallery"
+          title={title}
+          data={runtime.event.blockData.gallery ?? {}}
           runtime={runtime}
         />
       );

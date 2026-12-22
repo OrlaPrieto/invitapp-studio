@@ -65,6 +65,10 @@ export const travelBoardingManifest: ThemeManifest = {
       title: { es: 'Cuenta Regresiva', en: 'Countdown' },
       subtitle: { es: 'Tiempo restante para el despegue', en: 'Time remaining until takeoff' },
     },
+    gallery: {
+      title: { es: 'Postales del Viaje', en: 'Travel Postcards' },
+      subtitle: { es: 'Galería fotográfica con visor', en: 'Photo gallery with lightbox' },
+    },
     itinerary: {
       title: { es: 'Tablero de Salidas', en: 'Departure Board' },
       subtitle: { es: 'Horarios de vuelo e itinerario', en: 'Flight schedule & itinerary' },
@@ -94,6 +98,7 @@ export const travelBoardingManifest: ThemeManifest = {
     'hero',
     'hosts',
     'countdown',
+    'gallery',
     'itinerary',
     'rsvp',
     'gifts',
@@ -105,6 +110,7 @@ export const travelBoardingManifest: ThemeManifest = {
     'hero',
     'hosts',
     'countdown',
+    'gallery',
     'itinerary',
     'rsvp',
     'gifts',

@@ -65,6 +65,10 @@ export const classicEleganceManifest: ThemeManifest = {
       title: { es: 'Cuenta Regresiva', en: 'Countdown' },
       subtitle: { es: 'Contador editorial hacia el gran día', en: 'Editorial countdown to the big day' },
     },
+    gallery: {
+      title: { es: 'Sesión Fotográfica', en: 'Editorial Gallery' },
+      subtitle: { es: 'Galería de fotos en alta resolución con visor', en: 'High-res photo gallery with lightbox' },
+    },
     itinerary: {
       title: { es: 'Itinerario del Evento', en: 'Event Schedule' },
       subtitle: { es: 'Horarios, sedes, mapa y calendario', en: 'Times, venues, map, and calendar' },
@@ -90,11 +94,12 @@ export const classicEleganceManifest: ThemeManifest = {
       subtitle: { es: 'Hospedaje y guía local', en: 'Accommodations and local travel guide' },
     },
   },
-  defaultEnabledBlocks: ['hero', 'hosts', 'countdown', 'itinerary', 'rsvp'],
+  defaultEnabledBlocks: ['hero', 'hosts', 'countdown', 'gallery', 'itinerary', 'rsvp'],
   defaultBlockOrder: [
     'hero',
     'hosts',
     'countdown',
+    'gallery',
     'itinerary',
     'rsvp',
     'gifts',

@@ -61,6 +61,21 @@ export const BlockDataSchemas = {
     label: z.string().min(1).max(80).default('Counting down'),
     finishedMessage: z.string().min(1).max(120).default('Today is the big day!'),
   }),
+  gallery: z.object({
+    subtitle: z.string().max(160).optional(),
+    layout: z.enum(['editorial', 'masonry', 'carousel']).default('editorial'),
+    photos: z
+      .array(
+        z.object({
+          id: z.string().min(1),
+          url: z.string().url(),
+          caption: z.string().max(120).optional(),
+          aspect: z.enum(['portrait', 'landscape', 'square']).default('portrait'),
+        })
+      )
+      .min(1)
+      .max(20),
+  }),
   itinerary: z.object({
     items: z.array(ItineraryItemSchema).min(1).max(12),
     primaryMapsUrl: z.string().url().optional(),
@@ -168,6 +183,22 @@ export const DraftBlockDataSchema = z.object({
     .object({
       label: DraftString,
       finishedMessage: DraftString,
+    })
+    .optional(),
+  gallery: z
+    .object({
+      subtitle: DraftString,
+      layout: z.enum(['editorial', 'masonry', 'carousel']).optional(),
+      photos: z
+        .array(
+          z.object({
+            id: DraftString,
+            url: DraftUrl,
+            caption: DraftString,
+            aspect: z.enum(['portrait', 'landscape', 'square']).optional(),
+          })
+        )
+        .default([]),
     })
     .optional(),
   itinerary: z

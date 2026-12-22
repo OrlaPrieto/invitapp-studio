@@ -7,6 +7,7 @@ import { useI18n } from '@/engine/i18n/I18nProvider';
 import { pickLocalized } from '@/engine/i18n/messages';
 import type { EventRecord } from '@/engine/services/event.service';
 import type { ThemeManifest } from '@/themes/types';
+import { PhotoUploader } from './PhotoUploader';
 
 export type EditorTab = 'general' | BlockKey;
 
@@ -48,6 +49,9 @@ export function BlockContentEditor({
   const [hero, setHero] = useState(event.blockData.hero ?? {});
   const [hosts, setHosts] = useState(event.blockData.hosts ?? {});
   const [countdown, setCountdown] = useState(event.blockData.countdown ?? {});
+  const [gallery, setGallery] = useState(
+    event.blockData.gallery ?? { subtitle: '', layout: 'editorial' as const, photos: [] }
+  );
   const [itinerary, setItinerary] = useState(
     event.blockData.itinerary ?? { items: [], enableAddToCalendar: true }
   );
@@ -83,6 +87,7 @@ export function BlockContentEditor({
     if (activeTab === 'hero') nextBlockData.hero = hero;
     if (activeTab === 'hosts') nextBlockData.hosts = hosts;
     if (activeTab === 'countdown') nextBlockData.countdown = countdown;
+    if (activeTab === 'gallery') nextBlockData.gallery = gallery;
     if (activeTab === 'itinerary') nextBlockData.itinerary = itinerary;
     if (activeTab === 'rsvp') nextBlockData.rsvp = rsvp;
     if (activeTab === 'gifts') nextBlockData.gifts = gifts;
@@ -243,7 +248,17 @@ export function BlockContentEditor({
 
         {/* HERO */}
         {activeTab === 'hero' && (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-3">
+            <PhotoUploader
+              label={
+                isEs
+                  ? 'Foto principal de portada (recomendado retrato vertical 3:4 o 9:16)'
+                  : 'Main hero portrait photo (vertical 3:4 or 9:16 recommended)'
+              }
+              value={hero.coverImageUrl}
+              onChange={(url) => setHero({ ...hero, coverImageUrl: url })}
+            />
+            <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <label className="block text-xs font-medium text-slate-600">
                 {isEs ? 'Texto superior (Eyebrow)' : 'Eyebrow'}
@@ -326,12 +341,22 @@ export function BlockContentEditor({
                 className="mt-1 min-h-10 w-full rounded-lg border border-slate-300 px-3 text-sm"
               />
             </div>
+            </div>
           </div>
         )}
 
         {/* HOSTS */}
         {activeTab === 'hosts' && (
           <div className="space-y-3">
+            <PhotoUploader
+              label={
+                isEs
+                  ? 'Foto editorial de pareja / festejada'
+                  : 'Editorial couple / honoree portrait photo'
+              }
+              value={hosts.couplePhotoUrl}
+              onChange={(url) => setHosts({ ...hosts, couplePhotoUrl: url })}
+            />
             <div>
               <label className="block text-xs font-medium text-slate-600">
                 {isEs ? 'Título de sección' : 'Section title'}
@@ -393,6 +418,113 @@ export function BlockContentEditor({
                 onChange={(e) => setCountdown({ ...countdown, finishedMessage: e.target.value })}
                 className="mt-1 min-h-10 w-full rounded-lg border border-slate-300 px-3 text-sm"
               />
+            </div>
+          </div>
+        )}
+
+        {/* GALLERY */}
+        {activeTab === 'gallery' && (
+          <div className="space-y-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className="block text-xs font-medium text-slate-600">
+                  {isEs ? 'Subtítulo de la sesión fotográfica' : 'Photo session subtitle'}
+                </label>
+                <input
+                  type="text"
+                  value={gallery.subtitle ?? ''}
+                  onChange={(e) => setGallery({ ...gallery, subtitle: e.target.value })}
+                  placeholder={isEs ? 'Momentos capturados en nuestra sesión...' : 'Moments from our photo session...'}
+                  className="mt-1 min-h-10 w-full rounded-lg border border-slate-300 px-3 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-slate-600">
+                  {isEs ? 'Estilo de galería' : 'Gallery layout'}
+                </label>
+                <select
+                  value={gallery.layout ?? 'editorial'}
+                  onChange={(e) =>
+                    setGallery({
+                      ...gallery,
+                      layout: e.target.value as 'editorial' | 'masonry' | 'carousel',
+                    })
+                  }
+                  className="mt-1 min-h-10 w-full rounded-lg border border-slate-300 px-3 text-sm"
+                >
+                  <option value="editorial">{isEs ? 'Editorial (destacada + retratos)' : 'Editorial'}</option>
+                  <option value="masonry">{isEs ? 'Mosaico 2 columnas' : '2-Column Masonry'}</option>
+                  <option value="carousel">{isEs ? 'Carrusel' : 'Carousel'}</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-semibold uppercase text-slate-600">
+                {isEs ? `Fotos de la galería (${(gallery.photos ?? []).length}/20)` : `Gallery photos (${(gallery.photos ?? []).length}/20)`}
+              </p>
+              <button
+                type="button"
+                onClick={() =>
+                  setGallery({
+                    ...gallery,
+                    photos: [
+                      ...(gallery.photos ?? []),
+                      { id: `ph-${Date.now()}`, url: '', caption: '', aspect: 'portrait' },
+                    ],
+                  })
+                }
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                {isEs ? 'Agregar foto' : 'Add photo'}
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              {(gallery.photos ?? []).map((photo, idx) => (
+                <div key={photo.id || idx} className="space-y-2 rounded-xl border border-slate-200 p-3">
+                  <PhotoUploader
+                    label={isEs ? `Foto #${idx + 1}` : `Photo #${idx + 1}`}
+                    value={photo.url}
+                    onChange={(url) =>
+                      setGallery({
+                        ...gallery,
+                        photos: gallery.photos.map((p, i) => (i === idx ? { ...p, url } : p)),
+                      })
+                    }
+                  />
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      placeholder={isEs ? 'Pie de foto (opcional)' : 'Caption (optional)'}
+                      value={photo.caption ?? ''}
+                      onChange={(e) =>
+                        setGallery({
+                          ...gallery,
+                          photos: gallery.photos.map((p, i) =>
+                            i === idx ? { ...p, caption: e.target.value } : p
+                          ),
+                        })
+                      }
+                      className="min-h-9 flex-1 rounded-lg border border-slate-300 px-3 text-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setGallery({
+                          ...gallery,
+                          photos: gallery.photos.filter((_, i) => i !== idx),
+                        })
+                      }
+                      className="inline-flex min-h-9 items-center justify-center rounded-lg border border-red-200 px-2.5 text-red-600 hover:bg-red-50"
+                      aria-label="Remove photo"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         )}

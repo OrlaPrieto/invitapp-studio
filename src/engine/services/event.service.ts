@@ -159,12 +159,13 @@ function createInitialDemoEvents(): Map<string, EventRecord> {
       { key: 'hero', enabled: true, order: 0 },
       { key: 'hosts', enabled: true, order: 1 },
       { key: 'countdown', enabled: true, order: 2 },
-      { key: 'itinerary', enabled: true, order: 3 },
-      { key: 'rsvp', enabled: true, order: 4 },
-      { key: 'gifts', enabled: false, order: 5 },
-      { key: 'music', enabled: false, order: 6 },
-      { key: 'guestbook', enabled: false, order: 7 },
-      { key: 'hotels', enabled: false, order: 8 },
+      { key: 'gallery', enabled: true, order: 3 },
+      { key: 'itinerary', enabled: true, order: 4 },
+      { key: 'rsvp', enabled: true, order: 5 },
+      { key: 'gifts', enabled: false, order: 6 },
+      { key: 'music', enabled: false, order: 7 },
+      { key: 'guestbook', enabled: false, order: 8 },
+      { key: 'hotels', enabled: false, order: 9 },
     ],
     blockData: {
       hero: {
@@ -172,16 +173,50 @@ function createInitialDemoEvents(): Map<string, EventRecord> {
         headline: 'Elena & Mateo',
         subheadline: '17 de Octubre, 2027 · San Miguel de Allende',
         ctaLabel: 'Ver detalles',
+        coverImageUrl:
+          'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1080&q=85',
       },
       hosts: {
         sectionTitle: 'Nuestra Historia',
         story:
           'Después de cinco años compartiendo viajes, sobremesas y sueños, queremos celebrar contigo el inicio de nuestra siguiente etapa.',
         dressCode: 'Formal / Etiqueta Rigurosa',
+        couplePhotoUrl:
+          'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=85',
       },
       countdown: {
         label: 'Cuenta regresiva para el gran día',
         finishedMessage: '¡Hoy celebramos nuestra boda!',
+      },
+      gallery: {
+        subtitle: 'Momentos capturados en nuestra sesión pre-boda',
+        layout: 'editorial',
+        photos: [
+          {
+            id: 'ph-1',
+            url: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1080&q=85',
+            caption: 'Atardecer en San Miguel',
+            aspect: 'landscape',
+          },
+          {
+            id: 'ph-2',
+            url: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=800&q=85',
+            caption: 'Nuestra sesión editorial',
+            aspect: 'portrait',
+          },
+          {
+            id: 'ph-3',
+            url: 'https://images.unsplash.com/photo-1529636798458-92182e662485?auto=format&fit=crop&w=800&q=85',
+            caption: 'Detalles del compromiso',
+            aspect: 'portrait',
+          },
+          {
+            id: 'ph-4',
+            url: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1080&q=85',
+            caption: 'El comienzo de siempre',
+            aspect: 'landscape',
+          },
+        ],
       },
       itinerary: {
         items: [
@@ -260,12 +295,13 @@ function createInitialDemoEvents(): Map<string, EventRecord> {
       { key: 'hero', enabled: true, order: 0 },
       { key: 'hosts', enabled: true, order: 1 },
       { key: 'countdown', enabled: true, order: 2 },
-      { key: 'itinerary', enabled: true, order: 3 },
-      { key: 'rsvp', enabled: true, order: 4 },
-      { key: 'gifts', enabled: true, order: 5 },
-      { key: 'music', enabled: true, order: 6 },
-      { key: 'guestbook', enabled: true, order: 7 },
-      { key: 'hotels', enabled: true, order: 8 },
+      { key: 'gallery', enabled: true, order: 3 },
+      { key: 'itinerary', enabled: true, order: 4 },
+      { key: 'rsvp', enabled: true, order: 5 },
+      { key: 'gifts', enabled: true, order: 6 },
+      { key: 'music', enabled: true, order: 7 },
+      { key: 'guestbook', enabled: true, order: 8 },
+      { key: 'hotels', enabled: true, order: 9 },
     ],
     blockData: {
       hero: {
@@ -276,15 +312,43 @@ function createInitialDemoEvents(): Map<string, EventRecord> {
         originLabel: 'CDMX',
         destinationLabel: 'OAXACA, MÉXICO',
         eventCode: 'VA-2027',
+        coverImageUrl:
+          'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1080&q=85',
       },
       hosts: {
         sectionTitle: 'Oaxaca · Boda Destino',
         story: 'Empaca tus maletas y acompáñanos a celebrar en nuestro destino favorito.',
         dressCode: 'Guayabera Formal / Summer Chic',
+        couplePhotoUrl:
+          'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=900&q=85',
       },
       countdown: {
         label: 'Tiempo para el despegue',
         finishedMessage: '¡Bienvenidos a bordo!',
+      },
+      gallery: {
+        subtitle: 'Postales de nuestra aventura rumbo a Oaxaca',
+        layout: 'editorial',
+        photos: [
+          {
+            id: 'tph-1',
+            url: 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1080&q=85',
+            caption: 'Nuestro destino soñado',
+            aspect: 'landscape',
+          },
+          {
+            id: 'tph-2',
+            url: 'https://images.unsplash.com/photo-1529636798458-92182e662485?auto=format&fit=crop&w=800&q=85',
+            caption: 'Listos para despegar',
+            aspect: 'portrait',
+          },
+          {
+            id: 'tph-3',
+            url: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=800&q=85',
+            caption: 'Juntos por el mundo',
+            aspect: 'portrait',
+          },
+        ],
       },
       itinerary: {
         items: [

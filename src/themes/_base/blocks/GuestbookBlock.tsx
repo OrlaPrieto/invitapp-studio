@@ -1,12 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { MessageSquareHeart } from 'lucide-react';
+import { MessageSquareHeart, Mic } from 'lucide-react';
 import type { BlockPropsMap } from '@/themes/types';
 
 export function BaseGuestbookBlock({ title, data, runtime }: BlockPropsMap['guestbook']) {
   const [author, setAuthor] = useState(runtime.guest?.name ?? '');
   const [message, setMessage] = useState('');
+  const [audioFile, setAudioFile] = useState<File | null>(null);
   const [sending, setSending] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
@@ -16,8 +17,15 @@ export function BaseGuestbookBlock({ title, data, runtime }: BlockPropsMap['gues
     setSending(true);
     setFeedback(null);
     try {
-      const result = await runtime.actions.signGuestbook({ author, message });
+      let audioUrl: string | undefined;
+      if (audioFile && data.allowVoiceNotes) {
+        const uploaded = await runtime.actions.uploadVoiceNoteDirect(audioFile);
+        audioUrl = uploaded.url;
+      }
+
+      const result = await runtime.actions.signGuestbook({ author, message, audioUrl });
       setMessage('');
+      setAudioFile(null);
       setFeedback(
         result.pendingModeration
           ? '¡Mensaje recibido! Aparecerá aquí en cuanto sea aprobado.'
@@ -68,6 +76,21 @@ export function BaseGuestbookBlock({ title, data, runtime }: BlockPropsMap['gues
             className="w-full rounded-[var(--radius)] border p-3.5 text-sm"
             style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border)' }}
           />
+          {data.allowVoiceNotes && (
+            <label
+              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-[var(--radius)] border border-dashed px-3.5 text-xs"
+              style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}
+            >
+              <Mic className="h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
+              <span>{audioFile ? `Audio listo: ${audioFile.name}` : 'Adjuntar nota de voz (opcional)'}</span>
+              <input
+                type="file"
+                accept="audio/*"
+                className="sr-only"
+                onChange={(e) => setAudioFile(e.target.files?.[0] ?? null)}
+              />
+            </label>
+          )}
           <button
             type="submit"
             disabled={sending}
@@ -93,6 +116,9 @@ export function BaseGuestbookBlock({ title, data, runtime }: BlockPropsMap['gues
               style={{ backgroundColor: 'var(--surface-elevated)', borderColor: 'var(--border)' }}
             >
               <p className="leading-relaxed">&ldquo;{entry.message}&rdquo;</p>
+              {entry.audioUrl && (
+                <audio controls src={entry.audioUrl} className="mt-2.5 h-8 w-full" />
+              )}
               <footer className="mt-2 font-medium" style={{ color: 'var(--accent)' }}>
                 — {entry.author}
               </footer>

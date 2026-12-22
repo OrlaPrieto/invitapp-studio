@@ -44,6 +44,11 @@ export function ClassicEleganceLayout({
                 {firstVenue.time} · {firstVenue.title}
               </span>
             )}
+            {runtime.guest?.tableName && (
+              <span className="rounded-full border px-2.5 py-0.5 font-medium" style={{ borderColor: 'var(--accent)', color: 'var(--accent)' }}>
+                Mesa: {runtime.guest.tableName}
+              </span>
+            )}
             {firstVenue?.mapsUrl && (
               <a
                 href={firstVenue.mapsUrl}
@@ -57,6 +62,11 @@ export function ClassicEleganceLayout({
               </a>
             )}
           </div>
+          {runtime.guest?.qrCodeToken && (
+            <p className="mt-2 font-mono text-[10px] tracking-wider" style={{ color: 'var(--text-muted)' }}>
+              PASE QR: {runtime.guest.qrCodeToken}
+            </p>
+          )}
         </aside>
       )}
 

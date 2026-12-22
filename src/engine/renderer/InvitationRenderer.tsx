@@ -5,6 +5,7 @@ import '@/themes/_base/tokens.css';
 import type { EventPublicView } from '@/engine/schemas/event.schema';
 import type { GuestPublicView } from '@/engine/schemas/guest.schema';
 import type { GuestbookPublicEntry } from '@/engine/schemas/social.schema';
+import type { SignedUploadPayload } from '@/engine/services/media-sign.service';
 import { buildCalendarIcs } from '@/engine/services/calendar.service';
 import { useCountdown } from '@/engine/hooks/useCountdown';
 import { useAudioPlayer } from '@/engine/hooks/useAudioPlayer';
@@ -92,6 +93,62 @@ export function InvitationRenderer({
     [event.slug, guest, isPreviewMode]
   );
 
+  const uploadVoiceNoteDirect = useCallback(
+    async (file: File): Promise<{ url: string }> => {
+      if (isPreviewMode || !guest) {
+        throw new Error('La subida de notas de voz requiere un enlace de invitado activo.');
+      }
+
+      const signRes = await fetch('/api/upload/sign', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          purpose: 'audio',
+          mimeType: file.type || 'audio/webm',
+          bytes: file.size,
+          fileName: file.name,
+          guestToken: guest.token,
+        }),
+      });
+
+      const signed = (await signRes.json()) as SignedUploadPayload & { error?: string };
+      if (!signRes.ok) {
+        throw new Error(signed.error ?? 'No se pudo autorizar la subida de audio.');
+      }
+
+      if (signed.provider === 'r2') {
+        const putRes = await fetch(signed.uploadUrl, {
+          method: 'PUT',
+          headers: signed.headers,
+          body: file,
+        });
+        if (!putRes.ok) {
+          throw new Error('Error al subir el audio a R2.');
+        }
+        return { url: signed.publicUrl };
+      }
+
+      const form = new FormData();
+      form.append('file', file);
+      form.append('api_key', signed.fields.api_key);
+      form.append('timestamp', signed.fields.timestamp);
+      form.append('folder', signed.fields.folder);
+      form.append('public_id', signed.fields.public_id);
+      form.append('signature', signed.fields.signature);
+
+      const uploadRes = await fetch(signed.uploadUrl, {
+        method: 'POST',
+        body: form,
+      });
+      const uploaded = (await uploadRes.json()) as { secure_url?: string };
+      if (!uploadRes.ok || !uploaded.secure_url) {
+        throw new Error('Error al subir el audio a Cloudinary.');
+      }
+      return { url: uploaded.secure_url };
+    },
+    [guest, isPreviewMode]
+  );
+
   const downloadCalendarIcs = useCallback(() => {
     const ics = buildCalendarIcs(event);
     const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
@@ -125,6 +182,7 @@ export function InvitationRenderer({
       submitRsvp,
       suggestSong,
       signGuestbook,
+      uploadVoiceNoteDirect,
       downloadCalendarIcs,
     },
   };

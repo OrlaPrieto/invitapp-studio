@@ -41,6 +41,11 @@ export function TravelBoardingLayout({
                 {firstLeg.time} · {firstLeg.title}
               </span>
             )}
+            {runtime.guest?.tableName && (
+              <span className="rounded bg-white/15 px-2 py-0.5 font-semibold">
+                ASIENTO / MESA: {runtime.guest.tableName}
+              </span>
+            )}
             {firstLeg?.mapsUrl && (
               <a
                 href={firstLeg.mapsUrl}
@@ -54,6 +59,11 @@ export function TravelBoardingLayout({
               </a>
             )}
           </div>
+          {runtime.guest?.qrCodeToken && (
+            <p className="mt-1.5 font-mono text-[10px] tracking-wider text-amber-200/90">
+              BOARDING QR: {runtime.guest.qrCodeToken}
+            </p>
+          )}
         </aside>
       )}
 

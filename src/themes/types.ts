@@ -98,6 +98,7 @@ export interface InvitationRuntimeContext {
       message: string;
       audioUrl?: string;
     }) => Promise<{ pendingModeration: boolean }>;
+    uploadVoiceNoteDirect: (file: File) => Promise<{ url: string }>;
     downloadCalendarIcs: () => void;
   };
 }

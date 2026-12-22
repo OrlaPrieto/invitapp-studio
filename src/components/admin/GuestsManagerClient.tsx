@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Download, MessageCircle, Plus } from 'lucide-react';
+import { useI18n } from '@/engine/i18n/I18nProvider';
 import { buildWhatsAppShareUrl } from '@/engine/services/csv.service';
 import type { EventRecord, GuestRecord } from '@/engine/services/event.service';
 
@@ -17,6 +18,7 @@ export function GuestsManagerClient({
   initialGuests,
   baseUrl,
 }: GuestsManagerClientProps) {
+  const { t } = useI18n();
   const [guests, setGuests] = useState<GuestRecord[]>(initialGuests);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -64,10 +66,10 @@ export function GuestsManagerClient({
             className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Back to dashboard
+            {t.common.backToDashboard}
           </Link>
           <h1 className="mt-1 text-2xl font-semibold text-slate-900">
-            Guest List · {event.title}
+            {t.admin.guestListTitle} · {event.title}
           </h1>
         </div>
         <a
@@ -75,7 +77,7 @@ export function GuestsManagerClient({
           className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-slate-900 px-4 text-xs font-medium text-white hover:bg-slate-800"
         >
           <Download className="h-3.5 w-3.5" />
-          Export CSV
+          {t.admin.exportCsv}
         </a>
       </div>
 
@@ -86,14 +88,14 @@ export function GuestsManagerClient({
         <input
           type="text"
           required
-          placeholder="Guest or Family Name"
+          placeholder={t.admin.guestNamePlaceholder}
           value={name}
           onChange={(e) => setName(e.target.value)}
           className="min-h-10 rounded-lg border border-slate-300 px-3 text-sm"
         />
         <input
           type="tel"
-          placeholder="WhatsApp (e.g. 525512345678)"
+          placeholder={t.admin.whatsappPlaceholder}
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
           className="min-h-10 rounded-lg border border-slate-300 px-3 text-sm"
@@ -108,7 +110,7 @@ export function GuestsManagerClient({
         />
         <input
           type="text"
-          placeholder="Party members (comma-separated)"
+          placeholder={t.admin.membersPlaceholder}
           value={membersCsv}
           onChange={(e) => setMembersCsv(e.target.value)}
           className="min-h-10 rounded-lg border border-slate-300 px-3 text-sm"
@@ -119,7 +121,7 @@ export function GuestsManagerClient({
           className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 text-xs font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
         >
           <Plus className="h-4 w-4" />
-          Add Guest
+          {t.admin.addGuest}
         </button>
       </form>
 
@@ -127,10 +129,10 @@ export function GuestsManagerClient({
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
-              <th className="px-4 py-3 font-medium">Guest</th>
-              <th className="px-4 py-3 font-medium">Passes</th>
-              <th className="px-4 py-3 font-medium">Status</th>
-              <th className="px-4 py-3 font-medium">Share</th>
+              <th className="px-4 py-3 font-medium">{t.admin.colGuest}</th>
+              <th className="px-4 py-3 font-medium">{t.admin.colPasses}</th>
+              <th className="px-4 py-3 font-medium">{t.admin.colStatus}</th>
+              <th className="px-4 py-3 font-medium">{t.admin.colShare}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -160,7 +162,7 @@ export function GuestsManagerClient({
                       className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-xs font-medium text-white hover:bg-emerald-700"
                     >
                       <MessageCircle className="h-3.5 w-3.5" />
-                      Send via WhatsApp
+                      {t.admin.sendWhatsApp}
                     </a>
                   </td>
                 </tr>

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Check, EyeOff, Music2 } from 'lucide-react';
+import { useI18n } from '@/engine/i18n/I18nProvider';
 import type { EventRecord } from '@/engine/services/event.service';
 import type {
   GuestbookAdminEntry,
@@ -20,6 +21,7 @@ export function GuestbookModerationClient({
   initialEntries,
   initialSongs,
 }: GuestbookModerationClientProps) {
+  const { t } = useI18n();
   const [entries, setEntries] = useState<GuestbookAdminEntry[]>(initialEntries);
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -48,22 +50,20 @@ export function GuestbookModerationClient({
           className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Back to dashboard
-        </Link>
-        <h1 className="mt-1 text-2xl font-semibold text-slate-900">
-          Guestbook & Music · {event.title}
-        </h1>
+            {t.common.backToDashboard}
+          </Link>
+          <h1 className="mt-1 text-2xl font-semibold text-slate-900">
+            {t.admin.guestbookTitle} · {event.title}
+          </h1>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="rounded-2xl border border-slate-200 bg-white p-5">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-700">
-            Guestbook Moderation ({entries.length})
+            {t.admin.guestbookModeration} ({entries.length})
           </h2>
           {entries.length === 0 ? (
-            <p className="mt-4 text-xs text-slate-500">
-              No guestbook messages have been submitted yet.
-            </p>
+            <p className="mt-4 text-xs text-slate-500">{t.admin.noGuestbookYet}</p>
           ) : (
             <div className="mt-4 space-y-3">
               {entries.map((entry) => (
@@ -77,7 +77,7 @@ export function GuestbookModerationClient({
                           : 'bg-amber-50 text-amber-700'
                       }`}
                     >
-                      {entry.approved ? 'Approved' : 'Pending'}
+                      {entry.approved ? t.admin.approvedBadge : t.admin.pendingBadge}
                     </span>
                   </div>
                   <p className="mt-2 text-xs leading-relaxed text-slate-600">{entry.message}</p>
@@ -93,7 +93,7 @@ export function GuestbookModerationClient({
                         className="inline-flex min-h-9 items-center gap-1 rounded-lg bg-emerald-600 px-3 text-xs font-medium text-white hover:bg-emerald-700"
                       >
                         <Check className="h-3.5 w-3.5" />
-                        Approve & Publish
+                        {t.admin.approvePublish}
                       </button>
                     ) : (
                       <button
@@ -103,7 +103,7 @@ export function GuestbookModerationClient({
                         className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-slate-300 px-3 text-xs font-medium text-slate-700 hover:bg-slate-50"
                       >
                         <EyeOff className="h-3.5 w-3.5" />
-                        Hide
+                        {t.admin.hideEntry}
                       </button>
                     )}
                   </div>
@@ -117,13 +117,11 @@ export function GuestbookModerationClient({
           <div className="flex items-center gap-2">
             <Music2 className="h-4 w-4 text-indigo-600" />
             <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-700">
-              Song Requests ({initialSongs.length})
+              {t.admin.songRequests} ({initialSongs.length})
             </h2>
           </div>
           {initialSongs.length === 0 ? (
-            <p className="mt-4 text-xs text-slate-500">
-              No DJ song requests have been submitted yet.
-            </p>
+            <p className="mt-4 text-xs text-slate-500">{t.admin.noSongsYet}</p>
           ) : (
             <ul className="mt-4 divide-y divide-slate-100">
               {initialSongs.map((song) => (
@@ -131,7 +129,9 @@ export function GuestbookModerationClient({
                   <p className="text-sm font-medium text-slate-900">
                     {song.title} — <span className="text-slate-600">{song.artist}</span>
                   </p>
-                  <p className="mt-0.5 text-xs text-slate-500">Requested by {song.guestName}</p>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    {t.admin.requestedBy} {song.guestName}
+                  </p>
                 </li>
               ))}
             </ul>

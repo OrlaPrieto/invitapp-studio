@@ -1,7 +1,8 @@
 # Architecture Rules — Headless Engine + Theme Plugins
 
 ## 1. Language Standard
-- Every file in this repository (code, comments, UI text, error messages, docs, tests, and commits) must be written in **English**.
+- Code, comments, identifiers, docs, tests, and Git commits must always be written in **English**.
+- User-facing UI copy must use `src/engine/i18n/messages.ts` with **Spanish (`es`) as default** and **English (`en`)** available via the `ES | EN` switcher.
 
 ## 2. Strict Folder Separation
 - `src/engine/`: Contains all business logic (auth, rate limiting, Mongoose models, Zod schemas, services, headless hooks, renderer, and Open Graph). Never imports concrete theme UI components directly; only interacts with `src/themes/registry.ts` and `src/themes/_base/` inside `src/engine/renderer/`.

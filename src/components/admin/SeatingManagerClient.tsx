@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Save } from 'lucide-react';
+import { useI18n } from '@/engine/i18n/I18nProvider';
 import type { EventRecord, GuestRecord } from '@/engine/services/event.service';
 
 interface SeatingManagerClientProps {
@@ -11,6 +12,7 @@ interface SeatingManagerClientProps {
 }
 
 export function SeatingManagerClient({ event, initialGuests }: SeatingManagerClientProps) {
+  const { t } = useI18n();
   const [guests, setGuests] = useState<GuestRecord[]>(initialGuests);
   const [draftTables, setDraftTables] = useState<Record<string, string>>(() =>
     Object.fromEntries(initialGuests.map((g) => [g.id, g.tableName ?? '']))
@@ -42,10 +44,10 @@ export function SeatingManagerClient({ event, initialGuests }: SeatingManagerCli
           className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Back to dashboard
+          {t.common.backToDashboard}
         </Link>
         <h1 className="mt-1 text-2xl font-semibold text-slate-900">
-          Seating & Tables · {event.title}
+          {t.admin.seatingTitle} · {event.title}
         </h1>
       </div>
 
@@ -53,10 +55,10 @@ export function SeatingManagerClient({ event, initialGuests }: SeatingManagerCli
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
-              <th className="px-4 py-3 font-medium">Guest / Family</th>
-              <th className="px-4 py-3 font-medium">Passes</th>
-              <th className="px-4 py-3 font-medium">Assigned Table</th>
-              <th className="px-4 py-3 font-medium">Action</th>
+              <th className="px-4 py-3 font-medium">{t.admin.colGuest}</th>
+              <th className="px-4 py-3 font-medium">{t.admin.colPasses}</th>
+              <th className="px-4 py-3 font-medium">{t.admin.colAssignedTable}</th>
+              <th className="px-4 py-3 font-medium">{t.admin.colAction}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -73,7 +75,7 @@ export function SeatingManagerClient({ event, initialGuests }: SeatingManagerCli
                     onChange={(e) =>
                       setDraftTables((prev) => ({ ...prev, [guest.id]: e.target.value }))
                     }
-                    placeholder="e.g. Table 4 · Family"
+                    placeholder={t.admin.tablePlaceholder}
                     className="min-h-9 w-full max-w-xs rounded-lg border border-slate-300 px-3 text-sm"
                   />
                 </td>
@@ -85,7 +87,7 @@ export function SeatingManagerClient({ event, initialGuests }: SeatingManagerCli
                     className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-slate-900 px-3 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-60"
                   >
                     <Save className="h-3.5 w-3.5" />
-                    Save
+                    {t.common.save}
                   </button>
                 </td>
               </tr>

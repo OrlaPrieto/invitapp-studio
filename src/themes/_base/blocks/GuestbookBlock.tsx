@@ -2,9 +2,11 @@
 
 import { useState } from 'react';
 import { MessageSquareHeart, Mic } from 'lucide-react';
+import { useI18n } from '@/engine/i18n/I18nProvider';
 import type { BlockPropsMap } from '@/themes/types';
 
 export function BaseGuestbookBlock({ title, data, runtime }: BlockPropsMap['guestbook']) {
+  const { t } = useI18n();
   const [author, setAuthor] = useState(runtime.guest?.name ?? '');
   const [message, setMessage] = useState('');
   const [audioFile, setAudioFile] = useState<File | null>(null);
@@ -28,8 +30,8 @@ export function BaseGuestbookBlock({ title, data, runtime }: BlockPropsMap['gues
       setAudioFile(null);
       setFeedback(
         result.pendingModeration
-          ? 'Message received! It will appear here once approved.'
-          : 'Thank you for your kind words!'
+          ? t.invitation.guestbookPending
+          : t.invitation.guestbookApproved
       );
     } catch (err) {
       setFeedback(err instanceof Error ? err.message : 'Could not submit your message.');
@@ -63,7 +65,7 @@ export function BaseGuestbookBlock({ title, data, runtime }: BlockPropsMap['gues
             required
             value={author}
             onChange={(e) => setAuthor(e.target.value)}
-            placeholder="Your name"
+            placeholder={t.invitation.guestbookNamePlaceholder}
             className="min-h-11 w-full rounded-[var(--radius)] border px-3.5 text-sm"
             style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border)' }}
           />
@@ -72,7 +74,7 @@ export function BaseGuestbookBlock({ title, data, runtime }: BlockPropsMap['gues
             rows={3}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            placeholder="Write your best wishes..."
+            placeholder={t.invitation.guestbookMessagePlaceholder}
             className="w-full rounded-[var(--radius)] border p-3.5 text-sm"
             style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border)' }}
           />
@@ -82,7 +84,11 @@ export function BaseGuestbookBlock({ title, data, runtime }: BlockPropsMap['gues
               style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}
             >
               <Mic className="h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
-              <span>{audioFile ? `Audio ready: ${audioFile.name}` : 'Attach voice note (optional)'}</span>
+              <span>
+                {audioFile
+                  ? `${t.invitation.guestbookAudioReady} ${audioFile.name}`
+                  : t.invitation.guestbookAttachVoice}
+              </span>
               <input
                 type="file"
                 accept="audio/*"
@@ -97,7 +103,7 @@ export function BaseGuestbookBlock({ title, data, runtime }: BlockPropsMap['gues
             className="min-h-11 w-full rounded-full text-xs font-medium uppercase tracking-[0.18em] text-white disabled:opacity-60"
             style={{ backgroundColor: 'var(--accent)' }}
           >
-            {sending ? 'Sending...' : 'Sign guestbook'}
+            {sending ? t.common.sending : t.invitation.guestbookSubmit}
           </button>
           {feedback && (
             <p className="text-center text-xs font-medium" style={{ color: 'var(--accent-secondary)' }}>

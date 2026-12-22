@@ -4,9 +4,11 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Plus, ExternalLink } from 'lucide-react';
+import { useI18n } from '@/engine/i18n/I18nProvider';
 import type { EventRecord } from '@/engine/services/event.service';
 
 export function EventsListClient({ initialEvents }: { initialEvents: EventRecord[] }) {
+  const { t } = useI18n();
   const router = useRouter();
   const [events, setEvents] = useState<EventRecord[]>(initialEvents);
   const [title, setTitle] = useState('');
@@ -53,10 +55,8 @@ export function EventsListClient({ initialEvents }: { initialEvents: EventRecord
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900">Projects</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Manage your Wedding and Sweet 15 invitations. Save incomplete drafts anytime and publish when ready.
-          </p>
+          <h1 className="text-2xl font-semibold text-slate-900">{t.admin.projectsTitle}</h1>
+          <p className="mt-1 text-sm text-slate-500">{t.admin.projectsSubtitle}</p>
         </div>
       </div>
 
@@ -66,7 +66,7 @@ export function EventsListClient({ initialEvents }: { initialEvents: EventRecord
       >
         <input
           type="text"
-          placeholder="Title (e.g. Camila Sweet 15)"
+          placeholder={t.admin.titlePlaceholder}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           className="min-h-11 rounded-lg border border-slate-300 px-3 text-sm"
@@ -74,7 +74,7 @@ export function EventsListClient({ initialEvents }: { initialEvents: EventRecord
         <input
           type="text"
           required
-          placeholder="event-slug"
+          placeholder={t.admin.slugPlaceholder}
           value={slug}
           onChange={(e) => setSlug(e.target.value)}
           className="min-h-11 rounded-lg border border-slate-300 px-3 text-sm"
@@ -84,8 +84,8 @@ export function EventsListClient({ initialEvents }: { initialEvents: EventRecord
           onChange={(e) => setEventType(e.target.value as 'wedding' | 'quinceanera')}
           className="min-h-11 rounded-lg border border-slate-300 px-3 text-sm"
         >
-          <option value="wedding">Wedding</option>
-          <option value="quinceanera">Sweet 15 / Quinceanera</option>
+          <option value="wedding">{t.admin.wedding}</option>
+          <option value="quinceanera">{t.admin.quinceanera}</option>
         </select>
         <button
           type="submit"
@@ -93,7 +93,7 @@ export function EventsListClient({ initialEvents }: { initialEvents: EventRecord
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
         >
           <Plus className="h-4 w-4" />
-          {creating ? 'Creating...' : 'New Draft'}
+          {creating ? t.admin.creating : t.admin.newDraft}
         </button>
         {error && <p className="text-xs text-red-600 sm:col-span-4">{error}</p>}
       </form>
@@ -107,7 +107,7 @@ export function EventsListClient({ initialEvents }: { initialEvents: EventRecord
             <div>
               <div className="flex items-center justify-between gap-2">
                 <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium uppercase text-slate-600">
-                  {event.eventType === 'quinceanera' ? 'Sweet 15' : 'Wedding'}
+                  {event.eventType === 'quinceanera' ? t.admin.quinceanera : t.admin.wedding}
                 </span>
                 <span
                   className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase ${
@@ -122,7 +122,7 @@ export function EventsListClient({ initialEvents }: { initialEvents: EventRecord
                 </span>
               </div>
               <h2 className="mt-3 text-lg font-semibold text-slate-900">
-                {event.title || '(Untitled Draft)'}
+                {event.title || t.admin.untitledDraft}
               </h2>
               <p className="mt-0.5 text-xs text-slate-500">
                 /{event.slug} · Theme: {event.theme.themeId}
@@ -134,13 +134,13 @@ export function EventsListClient({ initialEvents }: { initialEvents: EventRecord
                 href={`/admin/${event.id}`}
                 className="inline-flex min-h-10 flex-1 items-center justify-center rounded-lg bg-slate-900 px-4 text-xs font-medium text-white hover:bg-slate-800"
               >
-                Open Studio
+                {t.admin.openStudio}
               </Link>
               <Link
                 href={`/admin/${event.id}/guests`}
                 className="inline-flex min-h-10 items-center justify-center rounded-lg border border-slate-300 px-3 text-xs font-medium text-slate-700 hover:bg-slate-50"
               >
-                Guests
+                {t.admin.guests}
               </Link>
               {event.status !== 'archived' && (
                 <a

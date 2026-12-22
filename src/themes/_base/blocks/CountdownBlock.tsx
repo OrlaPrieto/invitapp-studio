@@ -1,14 +1,16 @@
 'use client';
 
+import { useI18n } from '@/engine/i18n/I18nProvider';
 import type { BlockPropsMap } from '@/themes/types';
 
 export function BaseCountdownBlock({ title, data, runtime }: BlockPropsMap['countdown']) {
+  const { t } = useI18n();
   const { countdown } = runtime;
   const cells = [
-    { label: 'Days', value: countdown.days },
-    { label: 'Hours', value: countdown.hours },
-    { label: 'Min', value: countdown.minutes },
-    { label: 'Sec', value: countdown.seconds },
+    { label: t.invitation.days, value: countdown.days },
+    { label: t.invitation.hours, value: countdown.hours },
+    { label: t.invitation.min, value: countdown.minutes },
+    { label: t.invitation.sec, value: countdown.seconds },
   ];
 
   return (
@@ -22,7 +24,7 @@ export function BaseCountdownBlock({ title, data, runtime }: BlockPropsMap['coun
       </p>
       {countdown.isFinished ? (
         <p className="mt-3 text-xl" style={{ fontFamily: 'var(--font-display)', color: 'var(--accent)' }}>
-          {data.finishedMessage || 'Today is the big day!'}
+          {data.finishedMessage || t.invitation.bigDayMessage}
         </p>
       ) : (
         <div className="mt-4 grid grid-cols-4 gap-2">

@@ -15,7 +15,8 @@ Every non-trivial task in this repository must strictly follow this cycle:
 6. **Commit to Git:** Create clear, atomic English commits after every verified milestone and push when a remote is configured.
 
 ## 2. Language Standard (Mandatory)
-- **English only:** All source code, comments, UI copy, error messages, documentation, rules, skills, tests, and Git commit messages MUST always be written in English.
+- **Code & docs in English:** All source code, comments, identifiers, documentation, rules, skills, tests, and Git commit messages MUST always be written in English.
+- **Bilingual UI (Spanish default):** All user-facing UI strings live in `src/engine/i18n/messages.ts` with Spanish (`es`) as the default locale and English (`en`) selectable via `LanguageSwitcher` (`ES | EN`).
 
 ## 3. Architectural Invariants (Non-Negotiable)
 - **Single-admin:** One administrator configured via environment variables (`ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, `AUTH_SESSION_SECRET`). Do not introduce user tables, public registration, or multi-tenant roles.

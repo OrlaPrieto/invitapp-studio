@@ -1,6 +1,7 @@
 'use client';
 
 import { MapPin, Plane, Volume2, VolumeX } from 'lucide-react';
+import { useI18n } from '@/engine/i18n/I18nProvider';
 import type { ThemeLayoutProps } from '@/themes/types';
 
 export function TravelBoardingLayout({
@@ -9,6 +10,7 @@ export function TravelBoardingLayout({
   runtime,
   children,
 }: ThemeLayoutProps) {
+  const { t } = useI18n();
   const firstLeg = runtime.event.blockData.itinerary?.items?.[0];
 
   return (
@@ -33,7 +35,7 @@ export function TravelBoardingLayout({
             style={{ color: 'var(--accent-secondary)' }}
           >
             <Plane className="h-3.5 w-3.5" />
-            BOARDING NOW · TODAY IS THE BIG DAY
+            {t.invitation.eventDayTravelBanner}
           </p>
           <div className="mt-1 flex flex-wrap items-center justify-center gap-3 text-xs">
             {firstLeg?.time && (
@@ -43,7 +45,7 @@ export function TravelBoardingLayout({
             )}
             {runtime.guest?.tableName && (
               <span className="rounded bg-white/15 px-2 py-0.5 font-semibold">
-                SEAT / TABLE: {runtime.guest.tableName}
+                {t.invitation.seatTableLabel}: {runtime.guest.tableName}
               </span>
             )}
             {firstLeg?.mapsUrl && (
@@ -55,13 +57,13 @@ export function TravelBoardingLayout({
                 style={{ color: 'var(--accent-secondary)' }}
               >
                 <MapPin className="h-3.5 w-3.5" />
-                Go to boarding gate
+                {t.invitation.goToGate}
               </a>
             )}
           </div>
           {runtime.guest?.qrCodeToken && (
             <p className="mt-1.5 font-mono text-[10px] tracking-wider text-amber-200/90">
-              BOARDING QR: {runtime.guest.qrCodeToken}
+              {t.invitation.boardingQrLabel}: {runtime.guest.qrCodeToken}
             </p>
           )}
         </aside>
@@ -71,7 +73,7 @@ export function TravelBoardingLayout({
         <button
           type="button"
           onClick={runtime.audio.toggle}
-          aria-label={runtime.audio.isPlaying ? 'Pause music' : 'Play music'}
+          aria-label={runtime.audio.isPlaying ? t.invitation.pauseMusic : t.invitation.playMusic}
           className="fixed right-4 bottom-5 z-30 flex h-11 w-11 items-center justify-center rounded-full border shadow-sm"
           style={{
             backgroundColor: 'var(--accent)',

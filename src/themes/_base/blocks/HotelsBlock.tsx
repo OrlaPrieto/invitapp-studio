@@ -1,9 +1,11 @@
 'use client';
 
 import { Building2, ExternalLink } from 'lucide-react';
+import { useI18n } from '@/engine/i18n/I18nProvider';
 import type { BlockPropsMap } from '@/themes/types';
 
 export function BaseHotelsBlock({ title, data }: BlockPropsMap['hotels']) {
+  const { t } = useI18n();
   const hotels = data.hotels ?? [];
 
   return (
@@ -34,7 +36,8 @@ export function BaseHotelsBlock({ title, data }: BlockPropsMap['hotels']) {
             )}
             {hotel.promoCode && (
               <p className="mt-1 text-xs">
-                Promo code: <strong style={{ color: 'var(--accent)' }}>{hotel.promoCode}</strong>
+                {t.invitation.promoCode}{' '}
+                <strong style={{ color: 'var(--accent)' }}>{hotel.promoCode}</strong>
               </p>
             )}
             {hotel.bookingUrl && (
@@ -45,7 +48,7 @@ export function BaseHotelsBlock({ title, data }: BlockPropsMap['hotels']) {
                 className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-xs font-medium underline"
                 style={{ color: 'var(--accent)' }}
               >
-                Book stay
+                {t.invitation.bookStay}
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
             )}
@@ -61,7 +64,7 @@ export function BaseHotelsBlock({ title, data }: BlockPropsMap['hotels']) {
           className="mt-4 flex min-h-11 w-full items-center justify-center rounded-full border text-xs font-medium uppercase tracking-wider"
           style={{ borderColor: 'var(--accent)', color: 'var(--accent)' }}
         >
-          View Travel Guide
+          {t.invitation.viewTravelGuide}
         </a>
       )}
     </section>

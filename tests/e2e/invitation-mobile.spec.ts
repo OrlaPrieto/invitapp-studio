@@ -33,8 +33,12 @@ test.describe('Mobile public invitations (390x844) and bundle isolation', () => 
     expect(combined).not.toContain('INVITAPP_JS_MARKER::travel-boarding');
     expect(combined).not.toContain('INVITAPP_CSS_MARKER::travel-boarding');
 
-    await page.getByRole('button', { name: 'Confirm RSVP' }).click();
-    await expect(page.getByText(/RSVP confirmed/i)).toBeVisible();
+    await page.getByRole('button', { name: 'Confirmar respuesta' }).click();
+    await expect(page.getByText(/Confirmación registrada/i)).toBeVisible();
+
+    // Switch UI live from Spanish (default) to English
+    await page.getByRole('button', { name: 'EN' }).click();
+    await expect(page.getByRole('button', { name: 'Confirm RSVP' })).toBeVisible();
   });
 
   test('travel-boarding renders Boarding Pass without overflow and does NOT download classic-elegance', async ({

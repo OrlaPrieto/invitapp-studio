@@ -1,9 +1,11 @@
 'use client';
 
 import { CalendarPlus, MapPin, PlaneTakeoff } from 'lucide-react';
+import { useI18n } from '@/engine/i18n/I18nProvider';
 import type { BlockPropsMap } from '@/themes/types';
 
 export function TravelItineraryBlock({ title, data, runtime }: BlockPropsMap['itinerary']) {
+  const { t } = useI18n();
   const items = data.items ?? [];
 
   return (
@@ -60,7 +62,7 @@ export function TravelItineraryBlock({ title, data, runtime }: BlockPropsMap['it
                 className="mt-2 inline-flex min-h-9 items-center gap-1 text-[11px] font-medium text-amber-300 underline"
               >
                 <MapPin className="h-3 w-3" />
-                View on Maps
+                {t.invitation.viewOnMaps}
               </a>
             )}
           </div>
@@ -75,7 +77,7 @@ export function TravelItineraryBlock({ title, data, runtime }: BlockPropsMap['it
             className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-amber-300/40 text-xs font-semibold uppercase tracking-wider text-amber-200 hover:bg-white/5"
           >
             <CalendarPlus className="h-4 w-4" />
-            Add Flight to Calendar
+            {t.invitation.addFlightToCalendar}
           </button>
         </div>
       )}

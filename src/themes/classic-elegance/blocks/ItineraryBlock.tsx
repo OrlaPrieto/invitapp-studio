@@ -1,9 +1,11 @@
 'use client';
 
 import { CalendarPlus, Clock, MapPin } from 'lucide-react';
+import { useI18n } from '@/engine/i18n/I18nProvider';
 import type { BlockPropsMap } from '@/themes/types';
 
 export function ClassicItineraryBlock({ title, data, runtime }: BlockPropsMap['itinerary']) {
+  const { t } = useI18n();
   const items = data.items ?? [];
 
   return (
@@ -19,7 +21,7 @@ export function ClassicItineraryBlock({ title, data, runtime }: BlockPropsMap['i
         className="text-center text-[11px] font-medium uppercase tracking-[0.26em]"
         style={{ color: 'var(--accent)' }}
       >
-        Schedule
+        {t.invitation.scheduleEyebrow}
       </p>
       <h2
         className="mt-2 text-center text-3xl font-normal"
@@ -68,7 +70,7 @@ export function ClassicItineraryBlock({ title, data, runtime }: BlockPropsMap['i
                 }}
               >
                 <MapPin className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-                View on Maps
+                {t.invitation.viewOnMaps}
               </a>
             )}
           </li>
@@ -86,7 +88,7 @@ export function ClassicItineraryBlock({ title, data, runtime }: BlockPropsMap['i
           }}
         >
           <CalendarPlus className="h-4 w-4" />
-          Add to Calendar
+          {t.invitation.addToCalendar}
         </button>
       )}
     </section>

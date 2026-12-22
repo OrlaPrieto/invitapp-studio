@@ -3,9 +3,11 @@
 import { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { CheckCircle2 } from 'lucide-react';
+import { useI18n } from '@/engine/i18n/I18nProvider';
 import type { BlockPropsMap } from '@/themes/types';
 
 export function ClassicRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp']) {
+  const { t } = useI18n();
   const reducedMotion = useReducedMotion();
   const guest = runtime.guest;
   const [status, setStatus] = useState<'confirmed' | 'declined'>(
@@ -61,10 +63,10 @@ export function ClassicRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp']
 
       setFeedback(
         result.status === 'confirmed'
-          ? `RSVP confirmed for ${result.confirmedPasses} ${
-              result.confirmedPasses === 1 ? 'seat' : 'seats'
-            }. We look forward to celebrating with you!`
-          : 'Thank you for letting us know. Your response has been saved.'
+          ? `${t.invitation.rsvpConfirmedFeedback} ${result.confirmedPasses} ${
+              result.confirmedPasses === 1 ? t.invitation.seatSingular : t.invitation.seatPlural
+            }.`
+          : t.invitation.rsvpDeclinedFeedback
       );
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Failed to submit RSVP.');
@@ -97,7 +99,7 @@ export function ClassicRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp']
 
       {!guest ? (
         <p className="mt-4 text-center text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-          To confirm your attendance, please open the personalized link sent via WhatsApp.
+          {t.invitation.rsvpOpenFromWhatsApp}
         </p>
       ) : (
         <form onSubmit={handleSubmit} className="mt-6 space-y-5">
@@ -109,7 +111,7 @@ export function ClassicRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp']
               {guest.name}
             </p>
             <p className="mt-0.5" style={{ color: 'var(--text-muted)' }}>
-              Reserved passes: {guest.maxPasses}
+              {t.invitation.rsvpReservedPasses}: {guest.maxPasses}
             </p>
           </div>
 
@@ -125,7 +127,7 @@ export function ClassicRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp']
                 borderColor: 'var(--accent)',
               }}
             >
-              {data.acceptLabel || 'Joyfully Accepts'}
+              {data.acceptLabel || t.invitation.rsvpAccept}
             </motion.button>
             <motion.button
               type="button"
@@ -138,7 +140,7 @@ export function ClassicRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp']
                 borderColor: 'var(--border)',
               }}
             >
-              {data.declineLabel || 'Regretfully Declines'}
+              {data.declineLabel || t.invitation.rsvpDecline}
             </motion.button>
           </div>
 
@@ -147,7 +149,7 @@ export function ClassicRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp']
             guest.partyMembers.length > 0 && (
               <fieldset className="space-y-2">
                 <legend className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-                  Select attending guests
+                  {t.invitation.rsvpSelectGuests}
                 </legend>
                 {guest.partyMembers.map((member) => {
                   const checked = selectedMembers.includes(member);
@@ -180,14 +182,14 @@ export function ClassicRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp']
                 className="block text-xs font-medium"
                 style={{ color: 'var(--text-muted)' }}
               >
-                Dietary restrictions or allergies (optional)
+                {t.invitation.rsvpDietaryLabel}
               </label>
               <input
                 id="ce-dietary"
                 type="text"
                 value={dietaryNotes}
                 onChange={(e) => setDietaryNotes(e.target.value)}
-                placeholder="e.g. Vegetarian, no shellfish..."
+                placeholder={t.invitation.rsvpDietaryPlaceholder}
                 className="mt-1.5 min-h-11 w-full rounded-[var(--radius)] border px-3.5 text-sm outline-none"
                 style={{
                   backgroundColor: 'var(--bg-primary)',
@@ -204,7 +206,7 @@ export function ClassicRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp']
             className="min-h-11 w-full rounded-full text-xs font-medium uppercase tracking-[0.2em] text-white disabled:opacity-60"
             style={{ backgroundColor: 'var(--accent)' }}
           >
-            {submitting ? 'Saving...' : 'Confirm RSVP'}
+            {submitting ? t.common.saving : t.invitation.rsvpSubmit}
           </motion.button>
 
           {feedback && (

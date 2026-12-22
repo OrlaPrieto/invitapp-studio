@@ -3,9 +3,11 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Send, Webhook } from 'lucide-react';
+import { useI18n } from '@/engine/i18n/I18nProvider';
 import type { EventRecord } from '@/engine/services/event.service';
 
 export function EventSettingsClient({ initialEvent }: { initialEvent: EventRecord }) {
+  const { t } = useI18n();
   const [event, setEvent] = useState<EventRecord>(initialEvent);
   const [webhookEnabled, setWebhookEnabled] = useState(initialEvent.webhooks.enabled);
   const [webhookUrl, setWebhookUrl] = useState(initialEvent.webhooks.rsvpConfirmedUrl ?? '');
@@ -74,10 +76,10 @@ export function EventSettingsClient({ initialEvent }: { initialEvent: EventRecor
           className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Back to dashboard
+          {t.common.backToDashboard}
         </Link>
         <h1 className="mt-1 text-2xl font-semibold text-slate-900">
-          Settings & Webhooks · {event.title}
+          {t.admin.settingsTitle} · {event.title}
         </h1>
       </div>
 
@@ -90,7 +92,7 @@ export function EventSettingsClient({ initialEvent }: { initialEvent: EventRecor
             htmlFor="event-status"
             className="block text-xs font-semibold uppercase text-slate-600"
           >
-            Event Status
+            {t.admin.eventStatusLabel}
           </label>
           <select
             id="event-status"
@@ -98,9 +100,9 @@ export function EventSettingsClient({ initialEvent }: { initialEvent: EventRecor
             onChange={(e) => setStatus(e.target.value as EventRecord['status'])}
             className="mt-1.5 min-h-10 w-full rounded-lg border border-slate-300 px-3 text-sm"
           >
-            <option value="draft">Draft (visible only with admin session)</option>
-            <option value="active">Active (public)</option>
-            <option value="archived">Archived (never public · 404)</option>
+            <option value="draft">{t.admin.statusDraftOpt}</option>
+            <option value="active">{t.admin.statusActiveOpt}</option>
+            <option value="archived">{t.admin.statusArchivedOpt}</option>
           </select>
         </div>
 
@@ -108,7 +110,7 @@ export function EventSettingsClient({ initialEvent }: { initialEvent: EventRecor
           <div className="flex items-center gap-2">
             <Webhook className="h-4 w-4 text-indigo-600" />
             <h2 className="text-sm font-semibold text-slate-900">
-              n8n / WhatsApp Webhook on RSVP Confirmation
+              {t.admin.webhookHeading}
             </h2>
           </div>
 
@@ -119,7 +121,7 @@ export function EventSettingsClient({ initialEvent }: { initialEvent: EventRecor
               onChange={(e) => setWebhookEnabled(e.target.checked)}
               className="h-4 w-4"
             />
-            Enable automatic HMAC-SHA256 signed dispatch
+            {t.admin.webhookToggle}
           </label>
 
           <div className="mt-3 space-y-3">
@@ -148,7 +150,7 @@ export function EventSettingsClient({ initialEvent }: { initialEvent: EventRecor
             disabled={saving}
             className="min-h-10 rounded-lg bg-slate-900 px-5 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-60"
           >
-            {saving ? 'Saving...' : 'Save Settings'}
+            {saving ? t.common.saving : t.admin.saveSettings}
           </button>
           <button
             type="button"
@@ -157,7 +159,7 @@ export function EventSettingsClient({ initialEvent }: { initialEvent: EventRecor
             className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-300 px-4 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
           >
             <Send className="h-3.5 w-3.5" />
-            {testing ? 'Sending test...' : 'Test Webhook'}
+            {testing ? t.admin.testingWebhook : t.admin.testWebhook}
           </button>
         </div>
       </form>

@@ -10,6 +10,8 @@ import { buildCalendarIcs } from '@/engine/services/calendar.service';
 import { useCountdown } from '@/engine/hooks/useCountdown';
 import { useAudioPlayer } from '@/engine/hooks/useAudioPlayer';
 import { useRsvp } from '@/engine/hooks/useRsvp';
+import { useI18n } from '@/engine/i18n/I18nProvider';
+import { LanguageSwitcher } from '@/engine/i18n/LanguageSwitcher';
 import { loadThemePlugin } from '@/themes/registry';
 import { BaseLayout } from '@/themes/_base/Layout';
 import type { InvitationRuntimeContext, ThemePlugin } from '@/themes/types';
@@ -31,6 +33,7 @@ export function InvitationRenderer({
   isEventDay,
   isPreviewMode,
 }: InvitationRendererProps) {
+  const { t } = useI18n();
   const [plugin, setPlugin] = useState<ThemePlugin | null>(null);
   const countdown = useCountdown(event.eventDate);
   const audio = useAudioPlayer(event.theme.audioUrl, event.theme.audioEnabled);
@@ -165,7 +168,7 @@ export function InvitationRenderer({
   if (!plugin) {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-[#faf7f2] text-xs uppercase tracking-[0.2em] text-stone-500">
-        Loading invitation...
+        {t.common.loadingInvitation}
       </div>
     );
   }
@@ -194,6 +197,9 @@ export function InvitationRenderer({
 
   return (
     <ThemeStyleProvider manifest={plugin.manifest} overrides={event.theme}>
+      <div className="fixed top-3 right-3 z-40">
+        <LanguageSwitcher />
+      </div>
       <Layout manifest={plugin.manifest} bundleMarker={plugin.bundleMarker} runtime={runtime}>
         {activeBlocks.map((block) => (
           <BlockResolver

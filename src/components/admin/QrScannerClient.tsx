@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, CheckCircle2, QrCode, ShieldAlert } from 'lucide-react';
+import { useI18n } from '@/engine/i18n/I18nProvider';
 import type { EventMetrics, EventRecord, GuestRecord } from '@/engine/services/event.service';
 
 interface QrScannerClientProps {
@@ -16,6 +17,7 @@ export function QrScannerClient({
   initialGuests,
   initialMetrics,
 }: QrScannerClientProps) {
+  const { t } = useI18n();
   const [qrInput, setQrInput] = useState('');
   const [guests, setGuests] = useState<GuestRecord[]>(initialGuests);
   const [checkedInPasses, setCheckedInPasses] = useState(initialMetrics.checkedInPasses);
@@ -67,14 +69,14 @@ export function QrScannerClient({
           className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Back to dashboard
+          {t.common.backToDashboard}
         </Link>
         <h1 className="mt-1 text-2xl font-semibold text-slate-900">
-          QR Door Check-in · {event.title}
+          {t.admin.qrTitle} · {event.title}
         </h1>
         <p className="mt-1 text-xs text-slate-500">
-          Scanned attendance: <strong>{checkedInPasses}</strong> / {initialMetrics.confirmedPasses}{' '}
-          confirmed passes
+          {t.admin.qrScannedLabel} <strong>{checkedInPasses}</strong> /{' '}
+          {initialMetrics.confirmedPasses}
         </p>
       </div>
 
@@ -87,7 +89,7 @@ export function QrScannerClient({
           className="flex items-center gap-2 text-sm font-semibold text-slate-800"
         >
           <QrCode className="h-4 w-4 text-indigo-600" />
-          Scan or paste guest QR token
+          {t.admin.qrInputLabel}
         </label>
         <div className="flex flex-col gap-3 sm:flex-row">
           <input
@@ -103,7 +105,7 @@ export function QrScannerClient({
             disabled={verifying}
             className="min-h-11 rounded-lg bg-slate-900 px-6 text-xs font-semibold uppercase tracking-wider text-white hover:bg-slate-800 disabled:opacity-60"
           >
-            {verifying ? 'Verifying...' : 'Verify Pass'}
+            {verifying ? t.admin.qrVerifying : t.admin.qrVerifyBtn}
           </button>
         </div>
 
@@ -128,7 +130,7 @@ export function QrScannerClient({
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-700">
-          Check-in Status
+          {t.admin.qrStatusTitle}
         </h2>
         <div className="mt-3 divide-y divide-slate-100">
           {guests
@@ -149,7 +151,7 @@ export function QrScannerClient({
                       : 'bg-slate-100 text-slate-600'
                   }`}
                 >
-                  {guest.checkedInAt ? 'Checked In' : 'Pending'}
+                  {guest.checkedInAt ? t.admin.checkedIn : t.admin.statusPending}
                 </span>
               </div>
             ))}

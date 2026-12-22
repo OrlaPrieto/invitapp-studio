@@ -2,9 +2,11 @@
 
 import { motion, useReducedMotion } from 'framer-motion';
 import { Sparkles } from 'lucide-react';
+import { useI18n } from '@/engine/i18n/I18nProvider';
 import type { BlockPropsMap } from '@/themes/types';
 
 export function ClassicHostsBlock({ title, data, runtime }: BlockPropsMap['hosts']) {
+  const { t } = useI18n();
   const reducedMotion = useReducedMotion();
 
   return (
@@ -24,7 +26,7 @@ export function ClassicHostsBlock({ title, data, runtime }: BlockPropsMap['hosts
         className="text-[11px] font-medium uppercase tracking-[0.26em]"
         style={{ color: 'var(--accent)' }}
       >
-        {runtime.event.eventType === 'quinceanera' ? 'The Honoree' : 'The Couple'}
+        {runtime.event.eventType === 'quinceanera' ? t.invitation.theHonoree : t.invitation.theCouple}
       </p>
       <h2
         className="mt-2 text-3xl font-normal"
@@ -78,7 +80,8 @@ export function ClassicHostsBlock({ title, data, runtime }: BlockPropsMap['hosts
         >
           <Sparkles className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
           <span>
-            Dress Code: <strong style={{ color: 'var(--text-primary)' }}>{data.dressCode}</strong>
+            {t.invitation.dressCode}:{' '}
+            <strong style={{ color: 'var(--text-primary)' }}>{data.dressCode}</strong>
           </span>
         </div>
       )}

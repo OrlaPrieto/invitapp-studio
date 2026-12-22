@@ -2,6 +2,7 @@
 
 import { motion, useReducedMotion } from 'framer-motion';
 import { ChevronUp, Plane } from 'lucide-react';
+import { useI18n } from '@/engine/i18n/I18nProvider';
 import type { BlockPropsMap } from '@/themes/types';
 
 function formatEventDateShort(iso: string): string {
@@ -17,8 +18,9 @@ function formatEventDateShort(iso: string): string {
 }
 
 export function TravelHeroBlock({ data, runtime }: BlockPropsMap['hero']) {
+  const { t } = useI18n();
   const reducedMotion = useReducedMotion();
-  const passengerName = runtime.guest?.name?.toUpperCase() || 'SPECIAL GUEST';
+  const passengerName = runtime.guest?.name?.toUpperCase() || t.invitation.specialGuest;
   const flightCode = data.eventCode || 'VA-2026';
   const origin = data.originLabel || 'CDMX';
   const destination = data.destinationLabel || 'DESTINATION';
@@ -131,7 +133,7 @@ export function TravelHeroBlock({ data, runtime }: BlockPropsMap['hero']) {
               style={{ color: 'var(--accent)' }}
             >
               <ChevronUp className="h-4 w-4" style={{ color: 'var(--accent-secondary)' }} />
-              <span>{data.ctaLabel || 'Swipe Up to Board'}</span>
+              <span>{data.ctaLabel || t.invitation.swipeToBoard}</span>
             </motion.a>
           </div>
         </div>

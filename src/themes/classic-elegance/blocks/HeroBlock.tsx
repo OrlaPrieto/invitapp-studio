@@ -2,6 +2,7 @@
 
 import { motion, useReducedMotion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
+import { useI18n } from '@/engine/i18n/I18nProvider';
 import type { BlockPropsMap } from '@/themes/types';
 
 function getMonogram(headline: string): string {
@@ -16,6 +17,7 @@ function getMonogram(headline: string): string {
 }
 
 export function ClassicHeroBlock({ data, runtime }: BlockPropsMap['hero']) {
+  const { t } = useI18n();
   const reducedMotion = useReducedMotion();
   const headline = data.headline || runtime.event.title;
   const monogram = getMonogram(headline);
@@ -76,8 +78,9 @@ export function ClassicHeroBlock({ data, runtime }: BlockPropsMap['hero']) {
               color: 'var(--text-primary)',
             }}
           >
-            Reserved for <strong>{runtime.guest.name}</strong> · {runtime.guest.maxPasses}{' '}
-            {runtime.guest.maxPasses === 1 ? 'pass' : 'passes'}
+            {t.invitation.reservedFor} <strong>{runtime.guest.name}</strong> ·{' '}
+            {runtime.guest.maxPasses}{' '}
+            {runtime.guest.maxPasses === 1 ? t.invitation.passSingular : t.invitation.passPlural}
           </div>
         )}
       </div>
@@ -88,7 +91,7 @@ export function ClassicHeroBlock({ data, runtime }: BlockPropsMap['hero']) {
         className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-7 text-xs font-medium uppercase tracking-[0.2em] text-white shadow-xs"
         style={{ backgroundColor: 'var(--accent)' }}
       >
-        {data.ctaLabel || 'View Details'}
+        {data.ctaLabel || t.invitation.viewDetails}
         <ChevronDown className="h-3.5 w-3.5" />
       </motion.a>
     </motion.section>

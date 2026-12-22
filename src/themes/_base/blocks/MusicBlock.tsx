@@ -2,9 +2,11 @@
 
 import { useState } from 'react';
 import { Music2 } from 'lucide-react';
+import { useI18n } from '@/engine/i18n/I18nProvider';
 import type { BlockPropsMap } from '@/themes/types';
 
 export function BaseMusicBlock({ title, data, runtime }: BlockPropsMap['music']) {
+  const { t } = useI18n();
   const [songTitle, setSongTitle] = useState('');
   const [artist, setArtist] = useState('');
   const [sending, setSending] = useState(false);
@@ -19,7 +21,7 @@ export function BaseMusicBlock({ title, data, runtime }: BlockPropsMap['music'])
       await runtime.actions.suggestSong({ title: songTitle, artist });
       setSongTitle('');
       setArtist('');
-      setFeedback('Thank you! Your song was sent to the DJ.');
+      setFeedback(t.invitation.musicSuccess);
     } catch (err) {
       setFeedback(err instanceof Error ? err.message : 'Could not submit your song.');
     } finally {
@@ -47,7 +49,7 @@ export function BaseMusicBlock({ title, data, runtime }: BlockPropsMap['music'])
 
       {!runtime.guest ? (
         <p className="mt-4 text-center text-xs" style={{ color: 'var(--text-muted)' }}>
-          Open your personalized invitation link to suggest songs.
+          {t.invitation.musicOpenLink}
         </p>
       ) : (
         <form onSubmit={handleSubmit} className="mt-5 space-y-3">
@@ -56,7 +58,7 @@ export function BaseMusicBlock({ title, data, runtime }: BlockPropsMap['music'])
             required
             value={songTitle}
             onChange={(e) => setSongTitle(e.target.value)}
-            placeholder="Song title"
+            placeholder={t.invitation.musicSongPlaceholder}
             className="min-h-11 w-full rounded-[var(--radius)] border px-3.5 text-sm"
             style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border)' }}
           />
@@ -65,7 +67,7 @@ export function BaseMusicBlock({ title, data, runtime }: BlockPropsMap['music'])
             required
             value={artist}
             onChange={(e) => setArtist(e.target.value)}
-            placeholder="Artist or band"
+            placeholder={t.invitation.musicArtistPlaceholder}
             className="min-h-11 w-full rounded-[var(--radius)] border px-3.5 text-sm"
             style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border)' }}
           />
@@ -75,7 +77,7 @@ export function BaseMusicBlock({ title, data, runtime }: BlockPropsMap['music'])
             className="min-h-11 w-full rounded-full text-xs font-medium uppercase tracking-[0.18em] text-white disabled:opacity-60"
             style={{ backgroundColor: 'var(--accent)' }}
           >
-            {sending ? 'Sending...' : 'Suggest song'}
+            {sending ? t.common.sending : t.invitation.musicSubmit}
           </button>
           {feedback && (
             <p className="text-center text-xs font-medium" style={{ color: 'var(--accent-secondary)' }}>

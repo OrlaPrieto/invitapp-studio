@@ -3,9 +3,11 @@
 import { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { CheckCircle2, Plane } from 'lucide-react';
+import { useI18n } from '@/engine/i18n/I18nProvider';
 import type { BlockPropsMap } from '@/themes/types';
 
 export function TravelRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp']) {
+  const { t } = useI18n();
   const reducedMotion = useReducedMotion();
   const guest = runtime.guest;
   const [status, setStatus] = useState<'confirmed' | 'declined'>(
@@ -52,8 +54,10 @@ export function TravelRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp'])
 
       setFeedback(
         res.status === 'confirmed'
-          ? `Check-in confirmed for ${res.confirmedPasses} seat(s). Have a wonderful flight!`
-          : 'Check-in updated: thank you for letting us know.'
+          ? `${t.invitation.rsvpConfirmedFeedback} ${res.confirmedPasses} ${
+              res.confirmedPasses === 1 ? t.invitation.seatSingular : t.invitation.seatPlural
+            }.`
+          : t.invitation.rsvpDeclinedFeedback
       );
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Could not complete check-in.');
@@ -77,16 +81,18 @@ export function TravelRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp'])
 
       {!guest ? (
         <p className="mt-4 text-xs" style={{ color: 'var(--text-muted)' }}>
-          Open your personal boarding pass link from WhatsApp to complete online check-in.
+          {t.invitation.rsvpOpenFromWhatsApp}
         </p>
       ) : (
         <form onSubmit={handleCheckIn} className="mt-4 space-y-4">
           <div className="rounded-xl p-3.5" style={{ backgroundColor: 'var(--bg-primary)' }}>
             <p className="text-[11px] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
-              Reserved Seats
+              {t.invitation.rsvpReservedSeats}
             </p>
             <p className="mt-0.5 text-base font-bold">
-              {guest.maxPasses} {guest.maxPasses === 1 ? 'Seat' : 'Seats'} · {guest.name}
+              {guest.maxPasses}{' '}
+              {guest.maxPasses === 1 ? t.invitation.seatSingular : t.invitation.seatPlural} ·{' '}
+              {guest.name}
             </p>
           </div>
 
@@ -101,7 +107,7 @@ export function TravelRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp'])
                 borderColor: 'var(--accent)',
               }}
             >
-              {data.acceptLabel || 'Confirm Check-in'}
+              {data.acceptLabel || t.invitation.rsvpCheckInAccept}
             </button>
             <button
               type="button"
@@ -113,14 +119,14 @@ export function TravelRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp'])
                 borderColor: 'var(--border)',
               }}
             >
-              {data.declineLabel || 'Decline'}
+              {data.declineLabel || t.invitation.rsvpCheckInDecline}
             </button>
           </div>
 
           {status === 'confirmed' && guest.partyMembers.length > 0 && (
             <fieldset className="space-y-2">
               <legend className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-                Confirmed passengers:
+                {t.invitation.rsvpConfirmedPassengers}
               </legend>
               {guest.partyMembers.map((member) => {
                 const checked = selectedMembers.includes(member);
@@ -149,14 +155,14 @@ export function TravelRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp'])
           {status === 'confirmed' && data.allowDietaryNotes !== false && (
             <div>
               <label htmlFor="tb-diet" className="block text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-                Menu / Special dietary notes
+                {t.invitation.rsvpMenuLabel}
               </label>
               <input
                 id="tb-diet"
                 type="text"
                 value={dietaryNotes}
                 onChange={(e) => setDietaryNotes(e.target.value)}
-                placeholder="e.g. Gluten-free, vegetarian..."
+                placeholder={t.invitation.rsvpDietaryPlaceholder}
                 className="mt-1 min-h-11 w-full rounded-lg border px-3 text-sm"
                 style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border)' }}
               />
@@ -170,7 +176,7 @@ export function TravelRsvpBlock({ title, data, runtime }: BlockPropsMap['rsvp'])
             className="min-h-11 w-full rounded-lg text-xs font-bold uppercase tracking-[0.18em] text-white disabled:opacity-60"
             style={{ backgroundColor: 'var(--accent)' }}
           >
-            {submitting ? 'Processing...' : '[ CONFIRM CHECK-IN ]'}
+            {submitting ? t.invitation.rsvpProcessing : t.invitation.rsvpCheckInSubmit}
           </motion.button>
 
           {feedback && (

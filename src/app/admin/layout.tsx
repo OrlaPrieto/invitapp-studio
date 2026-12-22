@@ -1,7 +1,13 @@
+'use client';
+
 import type { ReactNode } from 'react';
 import Link from 'next/link';
+import { useI18n } from '@/engine/i18n/I18nProvider';
+import { LanguageSwitcher } from '@/engine/i18n/LanguageSwitcher';
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
+
   return (
     <div className="min-h-dvh bg-slate-50 text-slate-900">
       <header className="border-b border-slate-200 bg-white">
@@ -12,13 +18,14 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             </span>
             <div>
               <p className="text-sm font-semibold leading-none text-slate-900">InvitApp Studio</p>
-              <p className="mt-0.5 text-[11px] text-slate-500">Admin Panel · Weddings & Sweet 15</p>
+              <p className="mt-0.5 text-[11px] text-slate-500">{t.admin.subtitle}</p>
             </div>
           </Link>
-          <div className="flex items-center gap-3 text-xs">
+          <div className="flex items-center gap-4 text-xs">
             <Link href="/admin" className="text-slate-600 hover:text-slate-900">
-              Projects
+              {t.admin.projectsNav}
             </Link>
+            <LanguageSwitcher />
           </div>
         </div>
       </header>
